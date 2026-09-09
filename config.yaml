@@ -1,0 +1,14 @@
+data:
+  ticker: "SPY"
+  start_date: "2000-01-01"
+  end_date: "2023-12-31"
+  train_test_split: "2018-01-01"
+
+features:
+  volatility_window: 14
+
+model:
+  n_states: 2
+  n_iterations: 1000
+  covariance_type: "full"
+  random_state: 42
