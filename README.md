@@ -32,10 +32,13 @@ This repository explicitly addresses common pitfalls that ruin amateur backtests
 *   **Label Switching Problem:** HMMs are initialized randomly, meaning "State 0" might be a bull market in one run and a bear market in the next. This codebase mathematically anchors the states by sorting the learned covariance matrices post-training, guaranteeing State 0 is always the lowest-variance regime.
 *   **Strict Out-of-Sample Testing:** The system enforces a rigid temporal train/test split. The model never sees the test data during the Baum-Welch optimization phase.
 
-## 🚀 Quick Start (Plug and Play)
+## 🚀 Quick Start
 
 **1. Clone and Install**
 ```bash
-git clone [https://github.com/YourUsername/StockMarketRegimeDetection.git](https://github.com/YourUsername/StockMarketRegimeDetection.git)
+git clone https://github.com/samraddhsingh20/StockMarketRegimeDetection.git
 cd StockMarketRegimeDetection
+python3 -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
+python main.py
