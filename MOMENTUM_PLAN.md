@@ -85,3 +85,33 @@ from US momentum only. Costs and delay are as in round 4.
 - This is the fourth single-shot test, so a 98.75% interval is reported too.
 
 **Known limits.** Index returns leave out dividends, and currency returns leave out interest. Development on the 20 country funds suggested that country momentum was weak.
+
+## Outcome of round 5 (added after it)
+
+- The Sharpe difference is **+0.19** (0.21 against 0.02), but its 95% interval is -0.003 to +0.38. **Just short of significant, so not a pass.**
+- No ratio is quoted, because the benchmark earned almost nothing.
+- The HMM did beat volatility scaling here: +0.18, with a 95% interval of +0.05 to +0.31, and a stricter one of +0.02 to +0.34.
+- The gain comes from stock indices. Currencies show no clear effect.
+
+# Round 6: shares in six emerging markets
+
+Written and committed before any momentum return of these countries was computed. Only coverage, dates and the count of extreme moves were checked.
+
+**Reason.** The version of round 5 has not yet been tested where momentum itself earns a return. Kenneth French's regions cover developed markets only, so emerging markets are both unseen here and a
+different group of investors.
+
+**Version.** Exactly that of round 5. Nothing was developed or changed.
+
+**Data.** Daily share prices for India (1996-2021), Taiwan (2000-2026), Indonesia (2005-2025), Saudi Arabia (2001-2020), Poland (1991-2019) and Brazil (1995-2019). These are all the emerging
+markets found on Kaggle with at least ten years of prices for at least 50 liquid shares. Turkey was left out because its file covers six years.
+
+**Factor.** Each day, the 100 most traded shares by median value over the previous 250 days, and at least 50. Long the third with the highest return from day -250 to -21, short the lowest third, equal weights.
+Moves over 35% in a day are unadjusted splits or misprints and are set to zero. The market is the average of the same shares. `scripts/build_emerging.py`.
+
+**Headline.** Sharpe of the six managed factors, pooled at equal risk, divided by that of the same pool with constant exposure.
+
+**Pass marks.** "1.5x" if the ratio is at least 1.5 and the benchmark's Sharpe is at least 0.2. Significant if the 95% interval of the difference is above zero, with a 99% interval reported because this is the
+fifth single-shot test. Credited to the HMM only if it beats volatility scaling with the same smoothing.
+
+**Known limits.** The Taiwan, Indonesia and Saudi files mostly hold companies that still existed at the end, so failures are missing. Shorting was difficult or forbidden in several of these markets, so this is a test of the
+idea and not of a strategy someone could have run. Trading inside the factor is free for both sides.

@@ -59,3 +59,13 @@ dividends) and 23 currencies against the dollar (spot, no interest), from
 Closing prices are carried forward up to 5 days. For currencies, moves over 10%, and moves over 4% that reverse the next day, are
 treated as misprints and set to zero. Left out before any strategy was run: currencies with pegs or very high inflation, and three (Chile, Colombia, Indonesia)
 with over 20 misprints.
+
+# Emerging markets momentum
+
+`emerging_momentum_daily.csv`: momentum factor and market returns built by `scripts/build_emerging.py` from the daily share prices in
+[India](https://www.kaggle.com/datasets/stoicstatic/india-stock-data-nse-1990-2020),
+[Taiwan](https://www.kaggle.com/datasets/ernie55ernie/historical-price-for-taiwan-listed-and-otc-stocks),
+[Indonesia](https://www.kaggle.com/datasets/bestagi/indonesia-stock-marketidx-price-data),
+[Saudi Arabia](https://www.kaggle.com/datasets/aldukhi2/saudi-daily-stocks-history-test),
+[Poland](https://www.kaggle.com/datasets/hadzio/warsaw-stock-exchage-onbalance-volume-obv) and
+[Brazil](https://www.kaggle.com/datasets/ronaldoaf/brazil-stock-exchange-historical-quote-19952019). The raw files (about 2.5 GB) are not in the repository.

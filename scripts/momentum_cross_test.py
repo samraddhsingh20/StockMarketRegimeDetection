@@ -2,6 +2,7 @@
 
 import itertools
 import multiprocessing
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 
 import pandas as pd
@@ -42,12 +43,19 @@ def exposures(job: tuple) -> pd.Series:
     return kelly_exposure(f)
 
 
-def main() -> None:
-    jobs = list(itertools.product(GROUPS, CHOSEN))
+def run(
+    groups: dict[str, str],
+    group_factor: Callable[[str], pd.DataFrame],
+    exposures: Callable[[tuple], pd.Series],
+    strict: float,
+    pooled_name: str = "Both, equal risk",
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Measures for the pool and each group, and the pooled daily returns."""
+    jobs = list(itertools.product(groups, CHOSEN))
     with ProcessPoolExecutor(4, mp_context=multiprocessing.get_context("spawn")) as workers:
         done = dict(zip(jobs, workers.map(exposures, jobs), strict=True))
     books = {}
-    for g, name in GROUPS.items():
+    for g, name in groups.items():
         data = group_factor(g)
         targets = pd.DataFrame(
             {
@@ -64,16 +72,20 @@ def main() -> None:
     inf = load_config()["inference"]
     boot = (inf["bootstrap_reps"], inf["mean_block"], inf["seed"])
     rows = {}
-    for name, s in {"Both, equal risk": pooled, **books}.items():
+    for name, s in {pooled_name: pooled, **books}.items():
         row = {"days": len(s), "first": s.index[0].date(), "last": s.index[-1].date()}
         row |= {f"{k}: sharpe": round(sharpe(s[k]), 4) for k in s}
         for label, other in (("vs unmanaged", HOLD), ("vs volatility scaling", CONTROL)):
-            for tag, level in (("", 95.0), (", strict", STRICT)):
+            for tag, level in (("", 95.0), (", strict", strict)):
                 g = bootstrap_sharpe_gap(s[HMM].to_numpy(), s[other].to_numpy(), *boot, level)
                 row |= {f"HMM {label}: {k}{tag}": round(g[k], 4)
                         for k in ("gap", "gap_low", "gap_high")}  # fmt: skip
         rows[name] = row
-    table = pd.DataFrame(rows)
+    return pd.DataFrame(rows), pooled
+
+
+def main() -> None:
+    table, pooled = run(GROUPS, group_factor, exposures, STRICT)
     table.to_csv(ROOT / "reports/momentum_cross_test.csv", index_label="measure")
     pooled.round(8).to_csv(ROOT / "reports/momentum_daily_cross.csv")
     print(table.to_string())
