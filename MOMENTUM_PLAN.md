@@ -126,4 +126,8 @@ idea and not of a strategy someone could have run. Trading inside the factor is 
 - Checks made afterwards are in `reports/momentum_checks.csv`. The ratio falls to 1.42x without 2008-2009, and to 1.47x at five times the assumed cost.
 - One country's factor (Taiwan) was recomputed on 250 random days with separate code, and matched to rounding.
 
+- **Added later:** the plan named only volatility scaling as the rival, because it was the best simple rule in development. Three other rules were run after the test
+  (`scripts/momentum_simple_rules.py`). Market trend plus volatility scaling got 1.70x, and the HMM's lead over it (0.03, interval -0.19 to +0.25) is not
+  significant. The pass mark for crediting the HMM was met as written, but a wider comparison does not show that the HMM is needed.
+
 **Research stops here.** The version is fixed, and no further rounds were run after a clean pass.

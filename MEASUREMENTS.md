@@ -117,6 +117,8 @@ states something else. CI runs it on every push.
 | Emerging markets, 1999-2026: ratio | 1.68x | `momentum_checks.py`, after the test |
 | Emerging markets, signal used 10 days later: ratio | 1.67x | `momentum_checks.py`, after the test |
 | Emerging markets: lowest ratio with one country left out | 1.56x | `momentum_checks.py`, after the test |
+| Emerging markets, trend and volatility rule: ratio | 1.70x | `momentum_simple_rules.py`, after the test |
+| Emerging markets: HMM minus that rule, 95% interval | -0.19 to +0.25 | `momentum_simple_rules.py`, after the test |
 | Placebo slides of the exposures | 180 slides | `momentum_checks.py`, after the test |
 | Slides that did as well | never did as well | `momentum_checks.py`, after the test |
 | Momentum outside the US, 1991-2025: ratio | 1.497x | `momentum_test.py` |
