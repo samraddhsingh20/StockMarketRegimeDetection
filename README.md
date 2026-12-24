@@ -4,6 +4,57 @@ A Gaussian hidden Markov model labels each trading day as calm or stressed, and 
 in calm regimes and Treasury bills in stressed ones. Everything is tested walk-forward: each day's
 label uses only data available at that day's close.
 
+A second strategy uses regimes to size the **momentum factor**: buy past winners, short past losers, and hold less when the
+model expects a momentum crash.
+
+| Strategy, after costs | Data | Sharpe | Benchmark | Ratio | Difference, 95% interval |
+|---|---|---|---|---|---|
+| **Momentum by regime** | Shares in six emerging markets, 1998 to 2026, tested once | 1.11 | 0.63, same factor unmanaged | **1.75x** | +0.28 to +0.67 |
+| SPY or T-bills by regime | SPY, 2000 to September 2026 | 0.50 | 0.41, buy and hold | 1.22x | -0.26 to +0.43 |
+
+The momentum gain is statistically significant. The SPY gain is not, although maximum drawdown fell from 55% to 17%.
+
+![Momentum by regime](reports/momentum_growth.png)
+
+## Regimes and momentum crashes
+
+Momentum earns well for years and then loses badly when a falling, volatile market rebounds, as in 2009. Those are the conditions an HMM can
+recognise. Published papers (Barroso and Santa-Clara, 2015; Daniel and Moskowitz, 2016) make this case without an HMM.
+
+Four HMMs learn regimes from US momentum since 1926. For each regime they record the average momentum return and variance two days later. Each
+day, filtered probabilities give a forecast, and exposure is forecast mean over forecast variance, between 0 and 1.5. The model never sees the test
+countries. [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md) fixed each test and its pass marks in a commit before the data was used.
+
+**Every single-shot test in this repository, in order.** 740 versions were compared on development data to reach the last row.
+
+| Test | Result | Pass? |
+|---|---|---|
+| Stock, bond and gold allocation, 2013 on | 0.42x | No |
+| Stock market timing, 20 countries, to April 2020 | 1.37x, not significant | No |
+| Momentum in Europe, Japan and Asia Pacific, 1991 to 2025 | 1.497x, significant | Narrowly missed 1.5 |
+| Same model, slower trading: momentum across 24 indices and 23 currencies | +0.19 Sharpe, not quite significant | No |
+| Same version again: momentum in shares of six emerging markets | **1.75x**, significant | **Yes** |
+
+**The last test in detail**
+
+- The Sharpe difference is +0.48. Its 99% interval, stricter because this was the fifth test, is +0.21 to +0.75.
+- Simple volatility scaling got 1.33x. The HMM beat it by 0.27 (95% interval +0.12 to +0.43).
+- All six countries improved: India, Taiwan, Indonesia, Poland, Brazil and Saudi Arabia.
+- Checked afterwards ([reports/momentum_checks.csv](reports/momentum_checks.csv)): 1.42x without 2008-2009, 1.68x at twice the cost, 1.67x with signals used ten
+  days late, and at least 1.56x with any one country left out.
+- Sliding the exposures to other dates never did as well, in 180 slides.
+
+**Limits**
+
+- The benchmark is momentum without risk management, not the stock market.
+- Shorting was hard or forbidden in several of these countries, and the cost of trading inside the factor is left out for both sides. This tests the idea.
+  It is not a record of a fund anyone could have run.
+- Files for Taiwan, Indonesia and Saudi Arabia mostly hold companies that still existed at the end.
+- In the US from 1990 the first version got only 1.24x, and volatility scaling did better (1.51x).
+- In Europe, Japan and Asia Pacific the HMM's edge over volatility scaling was not significant.
+
+# Timing the stock market
+
 **Result, 2000 to September 2026, after costs:** a Sharpe ratio of 0.50 against 0.41 for buy and hold
 (1.22x), with a maximum drawdown of 17% against 55%. The Sharpe gain is not statistically
 significant, and in the 2024-2026 holdout the strategy did worse than buy and hold.
@@ -37,7 +88,7 @@ Every variant that was run is shown. The holdout figures are in
 
 ## Does it work on markets it has never seen?
 
-The strongest evidence in this repository. One HMM learned regimes from US history back to 1926, and was applied to 20
+One HMM learned regimes from US history back to 1926, and was applied to 20
 other countries' stock markets. [INTERNATIONAL_PLAN.md](INTERNATIONAL_PLAN.md) fixed the benchmark and pass marks
 first. 28 versions were compared on US data to 1995, and the chosen one was run once on the countries.
 
@@ -124,15 +175,21 @@ python scripts/research.py          # about one minute
 python scripts/evaluate_winner.py
 python scripts/transfer_develop.py  # about one minute
 python scripts/transfer_test.py     # about one minute
+python scripts/momentum_develop.py         # two minutes, then three minutes each
+python scripts/momentum_test.py
+python scripts/momentum_refine.py
+python scripts/momentum_cross_test.py
+python scripts/momentum_emerging_test.py
+python scripts/momentum_checks.py
 python scripts/make_figures.py
 python scripts/verify_claims.py     # checks every number on this page
 ```
 
-The data file is included, so no download is needed. Sources and checks: [data/README.md](data/README.md).
+The data files are included, so no download is needed. Sources and checks: [data/README.md](data/README.md).
 
 ## Limitations
 
-- One asset. US equities since 1993 are a favourable sample, and SPY was chosen knowing that.
+- SPY strategy: one asset. US equities since 1993 are a favourable sample, and SPY was chosen knowing that.
 - 14-day volatility is built from overlapping windows, so consecutive observations are not
   independent given the state, as the model assumes. This makes regimes look more persistent.
 - Daily returns have fatter tails than a Gaussian, so single large moves can flip the state.

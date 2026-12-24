@@ -1,0 +1,18 @@
+measure,value
+slides_as_good,0.0055
+slides,180.0
+best_slide_sharpe,0.7613
+average_exposure,0.8956
+turnover_per_year,2.0807
+alpha_vs_unmanaged,0.0306
+alpha_vs_unmanaged_t,5.6872
+beta,0.7201
+alpha_vs_unmanaged_and_volatility,0.0182
+alpha_vs_unmanaged_and_volatility_t,4.2408
+drawdown_HMM,-0.2258
+drawdown_Volatility scaling,-0.3694
+drawdown_Unmanaged momentum,-0.4594
+return_HMM,0.0638
+return_Unmanaged momentum,0.0461
+volatility_HMM,0.0575
+volatility_Unmanaged momentum,0.0727

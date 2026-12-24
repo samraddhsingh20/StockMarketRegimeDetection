@@ -115,3 +115,15 @@ fifth single-shot test. Credited to the HMM only if it beats volatility scaling 
 
 **Known limits.** The Taiwan, Indonesia and Saudi files mostly hold companies that still existed at the end, so failures are missing. Shorting was difficult or forbidden in several of these markets, so this is a test of the
 idea and not of a strategy someone could have run. Trading inside the factor is free for both sides.
+
+## Outcome of round 6 (added after it)
+
+- **1.75x** the unmanaged factor (Sharpe 1.11 against 0.63). **All pass marks met.**
+- The difference is +0.48, with a 95% interval of +0.28 to +0.67 and a 99% interval of +0.21 to +0.75.
+- The HMM beat volatility scaling (0.84) by 0.27, with a 99% interval of +0.08 to +0.48.
+- It improved the Sharpe in all six countries.
+- 1998 has only a few weeks of data (Brazil), so the test really starts in 1999. That changes nothing: 1.75x from 1999.
+- Checks made afterwards are in `reports/momentum_checks.csv`. The ratio falls to 1.42x without 2008-2009, and to 1.47x at five times the assumed cost.
+- One country's factor (Taiwan) was recomputed on 250 random days with separate code, and matched to rounding.
+
+**Research stops here.** The version is fixed, and no further rounds were run after a clean pass.

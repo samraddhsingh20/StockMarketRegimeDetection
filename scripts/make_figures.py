@@ -80,10 +80,32 @@ def sensitivity() -> None:
     ax.set_xlim(0.9, 1.65)
     ax.set_ylim(-0.6, len(table) + 0.1)
     ax.set_xlabel("Sharpe ratio relative to buy and hold, 2000 to September 2026")
-    ax.set_title("No tested setting reaches 1.5x", loc="left", weight="bold")
+    ax.set_title("No SPY setting reaches 1.5x", loc="left", weight="bold")
     fig.savefig(REPORTS / "sensitivity.png", dpi=150)
+
+
+def momentum_growth() -> None:
+    daily = pd.read_csv(REPORTS / "momentum_daily_emerging.csv", index_col=0, parse_dates=True)
+    fig, ax = plt.subplots(figsize=(10, 4.2), layout="constrained")
+    names = {"HMM": (BLUE, "Momentum by regime"), "Unmanaged momentum": (ORANGE, "Unmanaged")}
+    for name, (color, label) in names.items():
+        # Same volatility for both, so the gap shows the difference in Sharpe ratio.
+        wealth = (1 + daily[name] * 0.1 / (daily[name].std() * np.sqrt(252))).cumprod()
+        ax.plot(wealth, color=color, lw=1.6, label=label)
+    ax.set_yscale("log")
+    ax.set_yticks([1, 2, 5, 10, 20, 40], [f"${v}" for v in (1, 2, 5, 10, 20, 40)])
+    ax.minorticks_off()
+    ax.grid(axis="y")
+    ax.legend(frameon=False, loc="upper left")
+    ax.set_title(
+        "Growth of $1 above cash, six emerging markets, both scaled to 10% volatility",
+        loc="left",
+        fontsize=11,
+    )
+    fig.savefig(REPORTS / "momentum_growth.png", dpi=150)
 
 
 if __name__ == "__main__":
     wealth_and_drawdown()
     sensitivity()
+    momentum_growth()
