@@ -46,7 +46,7 @@ def test_plan_counts():
     hmm, control = all_specs()
     assert (len(set(hmm)), len(set(control))) == (384, 24)
     assert Spec() not in neighbours(Spec(), hmm)
-    assert len(neighbours(Spec(), hmm)) == 2 + 1 + 1 + 2 + 3
+    assert len(neighbours(Spec(), hmm)) == 2 + 1 + 1 + 2 + 4
 
 
 def test_simulate_by_hand():

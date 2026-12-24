@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+from scipy.stats import kurtosis, norm, skew
 
 from .data import TRADING_DAYS
 
@@ -68,3 +69,28 @@ def circular_shift_pvalue(position: np.ndarray, excess_asset: np.ndarray, cost: 
     actual = one(position)
     shifted = np.array([one(np.roll(position, k)) for k in range(21, n - 20)])
     return float((1 + (shifted >= actual).sum()) / (1 + len(shifted)))
+
+
+def deflated_sharpe(excess: np.ndarray, trial_sharpes: np.ndarray) -> dict[str, float]:
+    """Probability that the true Sharpe is positive after picking the best of many trials.
+
+    Bailey and Lopez de Prado (2014). The hurdle is the Sharpe expected from the best of N
+    worthless strategies whose estimates spread as widely as the trials did. Counting correlated
+    trials as independent makes the hurdle too high rather than too low.
+    """
+    n_trials = len(trial_sharpes)
+    spread = np.std(trial_sharpes, ddof=1) / np.sqrt(TRADING_DAYS)
+    gamma = np.euler_gamma
+    hurdle = spread * (
+        (1 - gamma) * norm.ppf(1 - 1 / n_trials) + gamma * norm.ppf(1 - 1 / (n_trials * np.e))
+    )
+    sr = excess.mean() / excess.std(ddof=1)
+    noise = np.sqrt(
+        (1 - skew(excess) * sr + (kurtosis(excess, fisher=False) - 1) / 4 * sr**2)
+        / (len(excess) - 1)
+    )
+    return {
+        "trials": n_trials,
+        "hurdle_sharpe": float(hurdle * np.sqrt(TRADING_DAYS)),
+        "probability": float(norm.cdf((sr - hurdle) / noise)),
+    }

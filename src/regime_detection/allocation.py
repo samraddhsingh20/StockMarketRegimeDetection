@@ -187,7 +187,9 @@ def target_weights(data: pd.DataFrame, spec: Spec, forecast: RiskForecast) -> pd
     return pd.DataFrame(w, index=forecast.index, columns=names)
 
 
-def simulate(targets: pd.DataFrame, data: pd.DataFrame, lag: int = 1) -> pd.DataFrame:
+def simulate(
+    targets: pd.DataFrame, data: pd.DataFrame, lag: int = 1, cost: float = COST
+) -> pd.DataFrame:
     """Hold drifting weights, trading back to target only when the gap exceeds the band."""
     if lag < 1:
         raise ValueError("lag must be at least 1")
@@ -206,7 +208,7 @@ def simulate(targets: pd.DataFrame, data: pd.DataFrame, lag: int = 1) -> pd.Data
         weights[t] = held
         idle = 1 - held.sum()
         gross = held @ asset[t] + idle * cash[t] + min(idle, 0.0) * BORROW_SPREAD
-        net[t] = gross - turnover[t] * COST
+        net[t] = gross - turnover[t] * cost
         held = held * (1 + asset[t]) / (1 + gross)
     out = pd.DataFrame(weights, index=targets.index, columns=names)
     return out.assign(turnover=turnover, net=net, excess=net - cash)
