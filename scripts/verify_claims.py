@@ -31,8 +31,8 @@ states something else. CI runs it on every push.
 - **Data:** `data/spy_tbill_daily.csv`, SPY with dividends reinvested and the 3-month Treasury
   yield, {start} to {end}. Sources and cross-checks are in [data/README.md](data/README.md).
 - **Test:** walk-forward. The first model trains on 1993-1999 and trades 2000. After each year's
-  last close the model is refitted on all data so far ({fits} fits). Nothing later than day t affects
-  the decision made on day t.
+  last close the model is refitted on all data so far ({fits} fits). Nothing later than day t
+  affects the decision made on day t.
 - **Trading:** a decision at one close earns the next day's return. 5 bps per unit of turnover.
   Money outside SPY earns the T-bill yield.
 - **Sharpe:** mean of daily return minus T-bill return, divided by its standard deviation, times
