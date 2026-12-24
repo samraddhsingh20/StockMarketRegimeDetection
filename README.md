@@ -35,6 +35,28 @@ HMM adds little beyond a one-line trend filter by this measure.
 Every variant that was run is shown. The holdout figures are in
 [reports/sensitivity.csv](reports/sensitivity.csv).
 
+## Does it work on markets it has never seen?
+
+The strongest evidence in this repository. One HMM learned regimes from US history back to 1926, and was applied to 20
+other countries' stock markets. [INTERNATIONAL_PLAN.md](INTERNATIONAL_PLAN.md) fixed the benchmark and pass marks
+first. 28 versions were compared on US data to 1995, and the chosen one was run once on the countries.
+
+| Sharpe ratio, 1998 to April 2020, after costs | Value | Relative to buy and hold |
+|---|---|---|
+| HMM strategy, equal-weight pool of 20 countries | 0.35 | **1.37x** |
+| Best rule without an HMM (200-day trend) | 0.33 | 1.31x |
+| Buy and hold, same 20 countries | 0.26 | 1.00x |
+
+- The strategy had the higher Sharpe in 13 of 20 countries, and a maximum drawdown of 35% against 62%.
+- The 95% interval of the Sharpe difference is -0.20 to +0.40, so the gain is **not statistically
+  significant**. It is also about the same as the simple trend rule's.
+- On the US market from 1996 to October 2026, data that earlier studies here had already used, the same
+  model scored 0.64 against 0.50 (1.29x).
+- On the US development years, 1936-1995, it was no better than buy and hold (1.00x).
+
+The model is now frozen, and its daily signals are recorded in [paper/](paper/README.md) as a
+forward test. No money is traded.
+
 ## Can a better design reach twice the Sharpe?
 
 A second study let the HMM steer a stock, bond and gold portfolio. [RESEARCH_PLAN.md](RESEARCH_PLAN.md) set
@@ -98,6 +120,8 @@ python scripts/run_experiment.py    # about two minutes, writes reports/
 python scripts/audit_original.py
 python scripts/research.py          # about one minute
 python scripts/evaluate_winner.py
+python scripts/transfer_develop.py  # about one minute
+python scripts/transfer_test.py     # about one minute
 python scripts/make_figures.py
 python scripts/verify_claims.py     # checks every number on this page
 ```

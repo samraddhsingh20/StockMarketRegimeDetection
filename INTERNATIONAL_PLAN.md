@@ -63,3 +63,13 @@ positive, with and without scaling. The control with the best development gain g
 - The gain is credited **to the HMM** only if it also beats the best control.
 
 The result is reported whatever it is. No second version will be run on the country funds.
+
+## Outcome (added after the test)
+
+- Development: no version beat buy and hold by much on 1936-1995. The chosen one (3 regimes, trend input,
+  hold when the forecast return is above cash) gained 0.03 in Sharpe.
+- Main test: **1.37x** buy and hold. The 95% interval of the difference is -0.20 to +0.40. The 1.5x mark was
+  **not** reached, and the gain is not significant.
+- The best control scored 1.31x, and the interval of the HMM's advantage over it includes zero.
+- Process note: the choice was saved before the test, but a formatting error stopped its commit, so the
+  choice and the result are in the same commit. `transfer_develop.py` stops at 1995 and reproduces the choice.
