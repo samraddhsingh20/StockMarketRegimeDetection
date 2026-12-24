@@ -122,7 +122,7 @@ idea and not of a strategy someone could have run. Trading inside the factor is 
 - The difference is +0.48, with a 95% interval of +0.28 to +0.67 and a 99% interval of +0.21 to +0.75.
 - The HMM beat volatility scaling (0.84) by 0.27, with a 99% interval of +0.08 to +0.48.
 - It improved the Sharpe in all six countries.
-- 1998 has only a few weeks of data (Brazil), so the test really starts in 1999. That changes nothing: 1.75x from 1999.
+- 1998 has only 37 days of data, all from Brazil, and unmanaged momentum lost money in them. Without them the ratio is 1.68x.
 - Checks made afterwards are in `reports/momentum_checks.csv`. The ratio falls to 1.42x without 2008-2009, and to 1.47x at five times the assumed cost.
 - One country's factor (Taiwan) was recomputed on 250 random days with separate code, and matched to rounding.
 

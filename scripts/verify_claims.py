@@ -227,6 +227,7 @@ def main() -> int:
     checks = pd.read_csv(R / "momentum_checks.csv", index_col=0)["HMM ratio"]
     how = "`momentum_checks.py`, after the test"
     for check, said in (("without 2008-2009", "1.42x"), ("40 bps per unit", "1.68x"),
+                        ("1999-2026", "1.68x"),
                         ("signal used 10 days later", "1.67x")):
         claim(f"Emerging markets, {check}: ratio", said, f"{checks[check]:.2f}x", how)
     lowest = checks[[c for c in checks.index if c.startswith("without ") and "2008" not in c]].min()

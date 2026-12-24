@@ -40,7 +40,8 @@ countries. [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md) fixed each test and its pass mar
 - The Sharpe difference is +0.48. Its 99% interval, stricter because this was the fifth test, is +0.21 to +0.75.
 - Simple volatility scaling got 1.33x. The HMM beat it by 0.27 (95% interval +0.12 to +0.43).
 - All six countries improved: India, Taiwan, Indonesia, Poland, Brazil and Saudi Arabia.
-- Checked afterwards ([reports/momentum_checks.csv](reports/momentum_checks.csv)): 1.42x without 2008-2009, 1.68x at twice the cost, 1.67x with signals used ten
+- Checked afterwards ([reports/momentum_checks.csv](reports/momentum_checks.csv)): 1.68x without the 37 days of 1998, when only
+  Brazil had data; 1.42x without 2008-2009, 1.68x at twice the cost, 1.67x with signals used ten
   days late, and at least 1.56x with any one country left out.
 - Sliding the exposures to other dates never did as well, in 180 slides.
 

@@ -114,6 +114,7 @@ states something else. CI runs it on every push.
 | Emerging markets where the HMM wins | All six countries improved | `momentum_emerging_test.py`, six countries at equal risk, 1998-2026 |
 | Emerging markets, without 2008-2009: ratio | 1.42x | `momentum_checks.py`, after the test |
 | Emerging markets, 40 bps per unit: ratio | 1.68x | `momentum_checks.py`, after the test |
+| Emerging markets, 1999-2026: ratio | 1.68x | `momentum_checks.py`, after the test |
 | Emerging markets, signal used 10 days later: ratio | 1.67x | `momentum_checks.py`, after the test |
 | Emerging markets: lowest ratio with one country left out | 1.56x | `momentum_checks.py`, after the test |
 | Placebo slides of the exposures | 180 slides | `momentum_checks.py`, after the test |

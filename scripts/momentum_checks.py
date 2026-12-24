@@ -76,7 +76,7 @@ def main() -> None:
         add(f"{bps} bps per unit", pool(HMM, 2, bps / 1e4), pool(CONTROL, 2, bps / 1e4), hold)
     for lag in (1, 5, 10, 21):
         add(f"signal used {lag} days later", pool(HMM, lag), pool(CONTROL, lag), hold)
-    for span in ("1998:2007", "2008:2009", "2010:2019", "2020:2026", "2010:2026"):
+    for span in ("1999:2026", "1998:2007", "2008:2009", "2010:2019", "2020:2026", "2010:2026"):
         part = slice(*span.split(":"))
         add(span.replace(":", "-"), ours[part], rule[part], hold[part])
     keep = ~hold.index.year.isin((2008, 2009))
