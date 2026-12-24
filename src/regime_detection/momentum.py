@@ -149,3 +149,36 @@ def simulate(target: pd.Series, factor: pd.Series) -> pd.DataFrame:
     turnover = position.diff().abs().fillna(position.abs())
     excess = position * factor.loc[target.index] - turnover * COST
     return pd.DataFrame({"position": position, "turnover": turnover, "excess": excess})
+
+
+# --- Round 5: smoother exposure, and momentum across whole markets -------------------------------
+
+SMOOTH = 21  # days of exponential smoothing, chosen in scripts/momentum_refine.py
+FORMATION, SKIP = 250, 20  # rank on the return from day -250 to day -21, like the French factors
+
+
+def smooth(exposure: pd.Series, span: int = SMOOTH) -> pd.Series:
+    return exposure.ewm(span=span).mean()
+
+
+def cross_momentum(returns: pd.DataFrame) -> pd.DataFrame:
+    """Long the top third by past return, short the bottom third, equal weights, re-formed daily.
+
+    Weights use returns up to day t and earn from day t + 1. Like the French factors, no cost of
+    trading inside the factor is charged.
+    """
+    wealth = (1 + returns.fillna(0)).cumprod().where(returns.notna().cumsum() > 0)
+    past = wealth.shift(SKIP) / wealth.shift(FORMATION) - 1
+    rank, count = past.rank(axis=1, method="first"), past.notna().sum(axis=1)
+    third = (count // 3).clip(lower=1)
+    long = rank.gt(count - third, axis=0).div(third, axis=0)
+    short = rank.le(third, axis=0).div(third, axis=0)
+    weights = (long - short).where(count >= 9, axis=0)
+    factor = (weights.shift(1) * returns.fillna(0)).sum(axis=1, min_count=1)
+    return pd.DataFrame({"momentum": factor, "market": returns.mean(axis=1)}).dropna()
+
+
+def risk_weight(region: pd.DataFrame, target_vol: float = 0.1) -> pd.Series:
+    """Constant-risk scaling so that currencies and stock indices count equally when pooled."""
+    long_run = market_features(region["momentum"], pd.Series(0.0, region.index))["long_run"]
+    return (target_vol / (long_run * np.sqrt(252))).shift(LAG)

@@ -7,6 +7,7 @@ from regime_detection.momentum import (
     BAND,
     COST,
     Spec,
+    cross_momentum,
     kelly_exposure,
     load_regions,
     momentum_features,
@@ -39,3 +40,16 @@ def test_simulate_by_hand():
     book = simulate(target, factor)
     # Decided at close 0, earns from day 2. The small change is skipped. The exit costs too.
     np.testing.assert_allclose(book["excess"], [0, 0, 0.01 - COST, 0.02, -COST])
+
+
+def test_cross_momentum_buys_winners_and_ignores_the_future():
+    days = pd.bdate_range("2010-01-01", periods=400)
+    drift = np.linspace(-0.002, 0.002, 12)
+    returns = pd.DataFrame(np.tile(drift, (400, 1)), days)
+    factor = cross_momentum(returns)["momentum"]
+    # Top four of twelve minus bottom four.
+    np.testing.assert_allclose(factor, drift[-4:].mean() - drift[:4].mean())
+    changed = returns.copy()
+    changed.iloc[350:] = np.random.default_rng(0).normal(0, 0.02, (50, 12))
+    again = cross_momentum(changed)["momentum"]
+    np.testing.assert_allclose(again[: days[349]], factor[: days[349]])

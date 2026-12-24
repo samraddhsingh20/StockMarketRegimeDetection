@@ -50,3 +50,12 @@ Kaggle sources: `tzamrik/does-risk-grow-with-the-square-root-of-time-data`,
 without Japan, and the market return above T-bills for the last three, in dollars. From the Kenneth French data library
 through [Fama-French Factors and Portfolios](https://www.kaggle.com/datasets/nikitamanaenkov/famafrench-factors-and-portfolios)
 (copyright Eugene F. Fama and Kenneth R. French). The factor buys past winners and shorts past losers, with no trading costs.
+
+# Stock indices and currencies
+
+`global_markets_daily.csv`, January 2005 to December 2026: daily price returns of 24 countries' stock indices (local currency, no
+dividends) and 23 currencies against the dollar (spot, no interest), from
+[Global Financial Markets Daily](https://www.kaggle.com/datasets/akibshaikh07/global-financial-markets-daily-2005-2026) (Yahoo Finance).
+Closing prices are carried forward up to 5 days. For currencies, moves over 10%, and moves over 4% that reverse the next day, are
+treated as misprints and set to zero. Left out before any strategy was run: currencies with pegs or very high inflation, and three (Chile, Colombia, Indonesia)
+with over 20 misprints.

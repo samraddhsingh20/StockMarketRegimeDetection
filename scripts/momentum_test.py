@@ -50,12 +50,13 @@ def main() -> None:
     with ProcessPoolExecutor(4, mp_context=spawn) as workers:
         forecasts = dict(zip(jobs, workers.map(forecast, jobs), strict=True))
     books: dict[str, pd.DataFrame] = {}
-    by_region = {}
+    by_region, first_rule = {}, {}
     for region in (*ABROAD, "us"):
         factor = data[region]["momentum"]
         target = average(kelly_exposure(forecasts[region, s]) for s in CHOSEN)
         rules = controls(momentum_features(data[region]))
         ours = simulate(target, factor)
+        first_rule[region] = rules[CHOSEN_CONTROL].dropna().index[0]
         series = {HMM: ours["excess"]}
         for name, w in rules.items():
             series[name.capitalize()] = simulate(w.loc[target.index], factor)["excess"]
@@ -72,15 +73,27 @@ def main() -> None:
     inf = load_config()["inference"]
     boot = (inf["bootstrap_reps"], inf["mean_block"], inf["seed"])
     rows = {}
+    starts = {
+        "3 regions outside the US": max(first_rule[r] for r in ABROAD),
+        "US from 1990": books["us"].index[0],
+    }
     for name, s in {"3 regions outside the US": pooled, "US from 1990": books["us"]}.items():
         row = {"days": len(s), "first": s.index[0].date(), "last": s.index[-1].date()}
         for m in s:
             row |= {f"{m}: sharpe": sharpe(s[m]), f"{m}: ratio": sharpe(s[m]) / sharpe(s[HOLD])}
             row[f"{m}: drawdown"] = drawdown(s[m])
-        for label, other in (("vs unmanaged", HOLD), ("vs volatility scaling", CONTROL)):
-            g = bootstrap_sharpe_gap(s[HMM].to_numpy(), s[other].to_numpy(), *boot)
+        # The rule without an HMM needs one more year of history, so compare the two from its start.
+        # Correction made after the test: it first counted that year as zero return for the rule.
+        both = s.loc[starts[name] :]
+        row |= {f"{m}, common days: sharpe": sharpe(both[m]) for m in (HMM, CONTROL, HOLD)}
+        for label, other, days in (
+            ("vs unmanaged", HOLD, s),
+            ("vs volatility scaling", CONTROL, both),
+        ):
+            g = bootstrap_sharpe_gap(days[HMM].to_numpy(), days[other].to_numpy(), *boot)
             row |= {f"HMM {label}: {k}": g[k] for k in ("gap", "gap_low", "gap_high")}
-            strict = bootstrap_sharpe_gap(s[HMM].to_numpy(), s[other].to_numpy(), *boot, STRICT)
+            pair = days[HMM].to_numpy(), days[other].to_numpy()
+            strict = bootstrap_sharpe_gap(*pair, *boot, STRICT)
             row |= {f"HMM {label}: {k}, strict": strict[k] for k in ("gap_low", "gap_high")}
         rows[name] = row
     table = pd.DataFrame(rows)
