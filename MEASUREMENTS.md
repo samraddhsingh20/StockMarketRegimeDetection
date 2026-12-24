@@ -17,12 +17,15 @@ states something else. CI runs it on every push.
 - **Uncertainty:** paired stationary bootstrap, 5,000 resamples, mean block 21 days, seed 7. The
   interval is the 2.5th to 97.5th percentile of (strategy Sharpe - buy-and-hold Sharpe).
 - **Commands:** `python scripts/run_experiment.py` for all results except the audit of the first
-  version, which is `python scripts/audit_original.py`.
+  version (`audit_original.py`) and the allocation study (`research.py`, `evaluate_winner.py`).
+- **Allocation study data:** `data/multi_asset_daily.csv`, April 1990 to 2026-09-21.
 
 ## The 1.5x Sharpe claim
 
 **Not supported.** The measured ratio is 1.22x, the interval of the difference includes zero, and
-none of the 11 settings run reached 1.5x over the full period.
+none of the 11 settings run reached 1.5x over the full period. A wider search over 408
+versions of a stock, bond and gold allocation found 5.01x on the years used to choose it and 0.42x
+on later years.
 
 ## Every number
 
@@ -59,6 +62,18 @@ none of the 11 settings run reached 1.5x over the full period.
 | First version, ratio with causal states | 1.23x | `audit_original.py`: original method, one fit on 2000-2017, Sharpe without a cash rate |
 | Days the two methods disagree | 62 | `audit_original.py`: original method, one fit on 2000-2017, Sharpe without a cash rate |
 | Days in that test | 1,509 | `audit_original.py`: original method, one fit on 2000-2017, Sharpe without a cash rate |
+| Versions compared in the allocation study | 408 | Rows of `research_versions.csv` |
+| Regime allocation, Development (1998-2012): Sharpe | 0.95 | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
+| Regime allocation, Final test (2013 on): Sharpe | 0.34 | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
+| Same engine, no HMM, Development (1998-2012): Sharpe | 0.94 | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
+| Same engine, no HMM, Final test (2013 on): Sharpe | 0.51 | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
+| Equal-weight mix, Development (1998-2012): Sharpe | 0.66 | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
+| Equal-weight mix, Final test (2013 on): Sharpe | 0.73 | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
+| SPY buy and hold, Development (1998-2012): Sharpe | 0.19 | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
+| SPY buy and hold, Final test (2013 on): Sharpe | 0.81 | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
+| Regime allocation relative to SPY, Development (1998-2012) | 5.01x | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
+| Regime allocation relative to SPY, Final test (2013 on) | 0.42x | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
+| Equal-weight mix relative to SPY, 1998 on | 1.55x | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
 
 Every setting that was run, with its ratio in all three periods, is in
 [reports/sensitivity.csv](reports/sensitivity.csv).
