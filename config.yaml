@@ -1,14 +1,31 @@
+# The primary specification. See PROTOCOL.md: it was fixed before the walk-forward test was run.
 data:
-  ticker: "SPY"
-  start_date: "2000-01-01"
-  end_date: "2023-12-31"
-  train_test_split: "2018-01-01"
+  path: data/spy_tbill_daily.csv
 
 features:
-  volatility_window: 14
+  volatility_window: 14        # trading days, as in the original project
+  columns: [log_return, volatility]
 
 model:
   n_states: 2
-  n_iterations: 1000
-  covariance_type: "full"
+  covariance_type: full
+  n_init: 5                    # EM restarts per fit; the best log-likelihood is kept
+  max_iter: 500
+  tol: 1.0e-4
   random_state: 42
+
+walk_forward:
+  first_test_date: "2000-01-01"
+  refit: YE                    # pandas period-end alias: refit after the last close of each year
+  train_window_years: null     # null = expanding window
+
+strategy:
+  weighting: hard              # hard: argmax regime -> weight; prob: P(calm) as the weight
+  regime_weights: [1.0, 0.0]   # calm (low volatility) -> SPY, stressed -> T-bills
+  execution_lag: 1             # position decided at close t earns the return of day t + lag
+  cost_bps: 5.0                # per unit of one-way turnover
+
+inference:
+  bootstrap_reps: 5000
+  mean_block: 21
+  seed: 7
