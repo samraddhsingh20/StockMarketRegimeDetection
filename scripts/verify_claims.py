@@ -10,6 +10,7 @@ import sys
 import numpy as np
 import pandas as pd
 
+from regime_detection.backtest import sharpe
 from regime_detection.data import build_features, load_prices
 from regime_detection.experiment import ROOT, load_config
 
@@ -167,6 +168,13 @@ def main() -> int:
           "Bootstrap, `transfer_test.csv`")
     claim("Countries: HMM drawdown", "35%", pct(abroad["hmm_drawdown"]), how)
     claim("Countries: buy-and-hold drawdown", "62%", pct(abroad["hold_drawdown"]), how)
+    daily = pd.read_csv(ROOT / "reports" / "transfer_daily.csv", index_col=0, parse_dates=True)
+    early = daily[:"2019"].apply(sharpe)
+    cut = "`transfer_daily.csv` without 2020, checked after the test"
+    claim("Countries to December 2019: HMM ratio", "1.15x",
+          f"{early['HMM'] / early['Buy and hold']:.2f}x", cut)
+    claim("Countries to December 2019: best rule, ratio", "1.14x",
+          f"{early['Best control'] / early['Buy and hold']:.2f}x", cut)
     wins = f"{(fund['hmm'] > fund['hold']).sum()} of {len(fund)}"
     claim("Countries where the HMM wins", "13 of 20", wins, "`transfer_by_country.csv`")
     seen = "Same model on the US market, 1996 to October 2026, `transfer_test.csv`"
