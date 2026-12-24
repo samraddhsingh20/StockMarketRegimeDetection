@@ -1,0 +1,28 @@
+name: Paper trading record
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: paper
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[data]"
+      - run: python scripts/paper_trade.py
+      - name: Commit new signals
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add paper/signals.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "Record paper-trading signals"
+          git pull --rebase
+          git push

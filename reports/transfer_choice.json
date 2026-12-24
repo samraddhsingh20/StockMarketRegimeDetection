@@ -1,0 +1,9 @@
+{
+  "version": {
+    "trend_input": true,
+    "n_states": 3,
+    "signal": "positive",
+    "vol_scale": false
+  },
+  "control": "trend"
+}

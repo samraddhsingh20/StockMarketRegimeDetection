@@ -40,7 +40,8 @@ states something else. CI runs it on every push.
 - **Uncertainty:** paired stationary bootstrap, 5,000 resamples, mean block 21 days, seed 7. The
   interval is the 2.5th to 97.5th percentile of (strategy Sharpe - buy-and-hold Sharpe).
 - **Commands:** `python scripts/run_experiment.py` for all results except the audit of the first
-  version (`audit_original.py`) and the allocation study (`research.py`, `evaluate_winner.py`).
+  version (`audit_original.py`) and the allocation study (`research.py`, `evaluate_winner.py`),
+  and the country test (`transfer_develop.py`, `transfer_test.py`).
 - **Allocation study data:** `data/multi_asset_daily.csv`, April 1990 to 2026-09-21.
 
 ## The 1.5x Sharpe claim
@@ -48,7 +49,8 @@ states something else. CI runs it on every push.
 **Not supported.** The measured ratio is {ratio}, the interval of the difference includes zero, and
 none of the {variants} settings run reached 1.5x over the full period. A wider search over 408
 versions of a stock, bond and gold allocation found 5.01x on the years used to choose it and 0.42x
-on later years.
+on later years. The best result on untouched data is 1.37x, on 20 other countries, and it is not
+statistically significant.
 
 ## Every number
 
@@ -149,6 +151,32 @@ def main() -> int:
         claim(f"{ours} relative to SPY, {period}", said, f"{lift:.2f}x", run)
     mix_lift = alloc.loc[(both, mix), "sharpe"] / alloc.loc[(both, spy), "sharpe"]
     claim("Equal-weight mix relative to SPY, 1998 on", "1.55x", f"{mix_lift:.2f}x", run)
+
+    t = pd.read_csv(R / "transfer_test.csv", index_col=0)
+    abroad, home = t.iloc[:, 0], t.iloc[:, 1]
+    fund = pd.read_csv(R / "transfer_by_country.csv", index_col=0)
+    tried = pd.read_csv(R / "transfer_versions.csv")
+    how = "`transfer_test.py`, 20 funds, 10 bps, traded at the next close, `transfer_test.csv`"
+    claim("Countries: HMM Sharpe", "0.35", f"{abroad['hmm_sharpe']:.2f}", how)
+    claim("Countries: best rule, Sharpe", "0.33", f"{abroad['control_sharpe']:.2f}", how)
+    claim("Countries: buy-and-hold Sharpe", "0.26", f"{abroad['hold_sharpe']:.2f}", how)
+    claim("Countries: HMM ratio", "1.37x", f"{abroad['hmm_ratio']:.2f}x", how)
+    claim("Countries: best rule, ratio", "1.31x", f"{abroad['control_ratio']:.2f}x", how)
+    interval = f"{abroad['hmm_vs_hold_gap_low']:+.2f} to {abroad['hmm_vs_hold_gap_high']:+.2f}"
+    claim("Countries: 95% interval of the difference", "-0.20 to +0.40", interval,
+          "Bootstrap, `transfer_test.csv`")
+    claim("Countries: HMM drawdown", "35%", pct(abroad["hmm_drawdown"]), how)
+    claim("Countries: buy-and-hold drawdown", "62%", pct(abroad["hold_drawdown"]), how)
+    wins = f"{(fund['hmm'] > fund['hold']).sum()} of {len(fund)}"
+    claim("Countries where the HMM wins", "13 of 20", wins, "`transfer_by_country.csv`")
+    seen = "Same model on the US market, 1996 to October 2026, `transfer_test.csv`"
+    claim("US from 1996: HMM Sharpe", "0.64", f"{home['hmm_sharpe']:.2f}", seen)
+    claim("US from 1996: buy-and-hold Sharpe", "0.50", f"{home['hold_sharpe']:.2f}", seen)
+    claim("US from 1996: ratio", "1.29x", f"{home['hmm_ratio']:.2f}x", seen)
+    claim("Versions compared for the country test", "28", str(len(tried)),
+          "Rows of `transfer_versions.csv`")
+    claim("US 1936-1995: ratio of the chosen version", "1.00x",
+          f"{tried['market_ratio'].iloc[0]:.2f}x", "`transfer_develop.py`, first row")
 
     readme = (ROOT / "README.md").read_text()
     bad = [

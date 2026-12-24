@@ -17,7 +17,8 @@ states something else. CI runs it on every push.
 - **Uncertainty:** paired stationary bootstrap, 5,000 resamples, mean block 21 days, seed 7. The
   interval is the 2.5th to 97.5th percentile of (strategy Sharpe - buy-and-hold Sharpe).
 - **Commands:** `python scripts/run_experiment.py` for all results except the audit of the first
-  version (`audit_original.py`) and the allocation study (`research.py`, `evaluate_winner.py`).
+  version (`audit_original.py`) and the allocation study (`research.py`, `evaluate_winner.py`),
+  and the country test (`transfer_develop.py`, `transfer_test.py`).
 - **Allocation study data:** `data/multi_asset_daily.csv`, April 1990 to 2026-09-21.
 
 ## The 1.5x Sharpe claim
@@ -25,7 +26,8 @@ states something else. CI runs it on every push.
 **Not supported.** The measured ratio is 1.22x, the interval of the difference includes zero, and
 none of the 11 settings run reached 1.5x over the full period. A wider search over 408
 versions of a stock, bond and gold allocation found 5.01x on the years used to choose it and 0.42x
-on later years.
+on later years. The best result on untouched data is 1.37x, on 20 other countries, and it is not
+statistically significant.
 
 ## Every number
 
@@ -74,6 +76,20 @@ on later years.
 | Regime allocation relative to SPY, Development (1998-2012) | 5.01x | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
 | Regime allocation relative to SPY, Final test (2013 on) | 0.42x | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
 | Equal-weight mix relative to SPY, 1998 on | 1.55x | `research.py` then `evaluate_winner.py`, 5 bps, next-day trading |
+| Countries: HMM Sharpe | 0.35 | `transfer_test.py`, 20 funds, 10 bps, traded at the next close, `transfer_test.csv` |
+| Countries: best rule, Sharpe | 0.33 | `transfer_test.py`, 20 funds, 10 bps, traded at the next close, `transfer_test.csv` |
+| Countries: buy-and-hold Sharpe | 0.26 | `transfer_test.py`, 20 funds, 10 bps, traded at the next close, `transfer_test.csv` |
+| Countries: HMM ratio | 1.37x | `transfer_test.py`, 20 funds, 10 bps, traded at the next close, `transfer_test.csv` |
+| Countries: best rule, ratio | 1.31x | `transfer_test.py`, 20 funds, 10 bps, traded at the next close, `transfer_test.csv` |
+| Countries: 95% interval of the difference | -0.20 to +0.40 | Bootstrap, `transfer_test.csv` |
+| Countries: HMM drawdown | 35% | `transfer_test.py`, 20 funds, 10 bps, traded at the next close, `transfer_test.csv` |
+| Countries: buy-and-hold drawdown | 62% | `transfer_test.py`, 20 funds, 10 bps, traded at the next close, `transfer_test.csv` |
+| Countries where the HMM wins | 13 of 20 | `transfer_by_country.csv` |
+| US from 1996: HMM Sharpe | 0.64 | Same model on the US market, 1996 to October 2026, `transfer_test.csv` |
+| US from 1996: buy-and-hold Sharpe | 0.50 | Same model on the US market, 1996 to October 2026, `transfer_test.csv` |
+| US from 1996: ratio | 1.29x | Same model on the US market, 1996 to October 2026, `transfer_test.csv` |
+| Versions compared for the country test | 28 | Rows of `transfer_versions.csv` |
+| US 1936-1995: ratio of the chosen version | 1.00x | `transfer_develop.py`, first row |
 
 Every setting that was run, with its ratio in all three periods, is in
 [reports/sensitivity.csv](reports/sensitivity.csv).

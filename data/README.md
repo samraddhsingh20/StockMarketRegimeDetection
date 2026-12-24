@@ -34,3 +34,12 @@ Kaggle sources: `tzamrik/does-risk-grow-with-the-square-root-of-time-data`,
 `lsind18/daily-london-metal-fix-prices`, `paulhoyle/cross-asset-etf-dataset`,
 `waelelghazzawi/multi-asset-etf-returns-factor-benchmarks`,
 `guillemservera/vix-cboe-volatility-index-daily-updated`, `joebeachcapital/vix-cboe-volatility-index`.
+
+# US history and country funds
+
+- `us_1926_daily.csv`, July 1926 to October 2026: US market, T-bill return and 12 industries, daily, from the
+  [Kenneth French data library](https://www.kaggle.com/datasets/vhulendaphiriga/fama-french-daily-industry-returns)
+  (copyright Eugene F. Fama and Kenneth R. French; CRSP data). It agrees with a second copy to within 0.2 percentage points a day.
+- `country_etfs_daily.csv`, March 1996 to 1 April 2020: daily returns with dividends, in dollars, of 20 iShares country
+  funds, from [Stock Market Dataset](https://www.kaggle.com/datasets/jacksoncrow/stock-market-dataset) (Yahoo Finance prices).
+  Three funds (Korea, Taiwan, Brazil) start in 2000. `cash` is the T-bill return from the file above.

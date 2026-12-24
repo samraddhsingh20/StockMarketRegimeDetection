@@ -1,0 +1,19 @@
+measure,"20 countries, 1998 to April 2020","US, 1996 to October 2026"
+days,5549.0,7759.0
+hmm_sharpe,0.3514,0.6418
+control_sharpe,0.3348,0.4814
+hold_sharpe,0.2565,0.4984
+hmm_ratio,1.3699,1.2877
+control_ratio,1.3055,0.9659
+hmm_drawdown,-0.3497,-0.2331
+control_drawdown,-0.251,-0.269
+hold_drawdown,-0.6155,-0.5457
+hmm_vs_hold_gap,0.0949,0.1434
+hmm_vs_hold_gap_low,-0.199,-0.1082
+hmm_vs_hold_gap_high,0.4001,0.4124
+hmm_vs_control_gap,0.0165,0.1604
+hmm_vs_control_gap_low,-0.1222,0.0345
+hmm_vs_control_gap_high,0.1483,0.2929
+control_vs_hold_gap,0.0783,-0.017
+control_vs_hold_gap_low,-0.2338,-0.2761
+control_vs_hold_gap_high,0.3962,0.263
