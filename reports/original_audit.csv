@@ -1,0 +1,4 @@
+state_inference,strategy,buy_and_hold,ratio,days_unlike_original
+Viterbi on the whole window (original),1.014,0.547,1.852,0.0
+Smoothed probabilities (also uses the future),1.021,0.547,1.865,7.0
+Filtered probabilities (causal),0.676,0.547,1.234,62.0
