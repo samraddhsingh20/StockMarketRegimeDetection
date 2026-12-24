@@ -1,0 +1,32 @@
+measure,3 regions outside the US,US from 1990
+days,8836,8982
+first,1991-10-18,1990-01-02
+last,2025-08-29,2025-08-29
+HMM: sharpe,1.1932,0.4908
+HMM: ratio,1.4974,1.2384
+HMM: drawdown,-0.264,-0.379
+Volatility scaling: sharpe,1.0551,0.5995
+Volatility scaling: ratio,1.3241,1.5126
+Volatility scaling: drawdown,-0.2752,-0.371
+Variance scaling: sharpe,1.0421,0.5454
+Variance scaling: ratio,1.3077,1.376
+Variance scaling: drawdown,-0.2042,-0.3522
+Market trend: sharpe,0.8292,0.4998
+Market trend: ratio,1.0405,1.261
+Market trend: drawdown,-0.304,-0.338
+Market trend + volatility scaling: sharpe,0.8314,0.5644
+Market trend + volatility scaling: ratio,1.0433,1.4239
+Market trend + volatility scaling: drawdown,-0.1709,-0.2273
+Unmanaged momentum: sharpe,0.7969,0.3964
+Unmanaged momentum: ratio,1.0,1.0
+Unmanaged momentum: drawdown,-0.4484,-0.6329
+HMM vs unmanaged: gap,0.3964,0.0945
+HMM vs unmanaged: gap_low,0.1336,-0.1375
+HMM vs unmanaged: gap_high,0.6503,0.3085
+"HMM vs unmanaged: gap_low, strict",0.0667,-0.1851
+"HMM vs unmanaged: gap_high, strict",0.7096,0.3504
+HMM vs volatility scaling: gap,0.1381,-0.1087
+HMM vs volatility scaling: gap_low,-0.0031,-0.2238
+HMM vs volatility scaling: gap_high,0.289,0.0054
+"HMM vs volatility scaling: gap_low, strict",-0.0332,-0.2488
+"HMM vs volatility scaling: gap_high, strict",0.3247,0.032

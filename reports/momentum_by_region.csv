@@ -1,0 +1,5 @@
+region,HMM sharpe,Volatility scaling sharpe,Variance scaling sharpe,Market trend sharpe,Market trend + volatility scaling sharpe,Unmanaged momentum sharpe,exposure,turnover
+europe,1.1575,1.088,1.1143,0.9858,1.0613,0.8237,0.9765,5.2742
+japan,0.0692,0.0662,-0.0054,-0.0365,-0.0943,0.0341,0.9484,5.517
+asia_pacific,1.307,1.1464,1.1414,0.8973,0.7793,0.8984,1.0035,5.0616
+us,0.4908,0.5995,0.5454,0.4998,0.5644,0.3964,0.9425,4.8202
