@@ -233,6 +233,14 @@ def main() -> int:
     lowest = checks[[c for c in checks.index if c.startswith("without ") and "2008" not in c]].min()
     claim("Emerging markets: lowest ratio with one country left out", "1.56x",
           f"{lowest:.2f}x", how)
+    simple = pd.read_csv(R / "momentum_simple_rules.csv", index_col=0)
+    best = simple.loc["market trend + volatility scaling"]
+    how = "`momentum_simple_rules.py`, after the test"
+    claim("Emerging markets, trend and volatility rule: ratio", "1.70x",
+          f"{best['ratio']:.2f}x", how)
+    claim("Emerging markets: HMM minus that rule, 95% interval", "-0.19 to +0.25",
+          f"{best['low']:+.2f} to {best['high']:+.2f}", how)
+    how = "`momentum_checks.py`, after the test"
     facts = pd.read_csv(R / "momentum_facts.csv", index_col=0)["value"]
     claim("Placebo slides of the exposures", "180 slides", f"{facts['slides']:.0f} slides", how)
     never = "never did as well" if facts["best_slide_sharpe"] < pool[ours] else "sometimes did"

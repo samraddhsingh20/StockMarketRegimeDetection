@@ -45,6 +45,12 @@ countries. [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md) fixed each test and its pass mar
   days late, and at least 1.56x with any one country left out.
 - Sliding the exposures to other dates never did as well, in 180 slides.
 
+**Is the HMM needed?** Not clearly. After the test, three more rules without an HMM were run with the same smoothing
+([reports/momentum_simple_rules.csv](reports/momentum_simple_rules.csv)). Holding momentum only when the market's 200-day trend is up, scaled by
+volatility, got **1.70x**. The HMM's lead over that rule is 0.03, with a 95% interval of -0.19 to +0.25. The rule had looked poor in development (0.76x), and
+got 1.04x in Europe, Japan and Asia Pacific, where the HMM got 1.497x. So the HMM was steadier across tests, but on these six countries a
+simple rule nearly matched it.
+
 **Limits**
 
 - The benchmark is momentum without risk management, not the stock market.
@@ -182,6 +188,7 @@ python scripts/momentum_refine.py
 python scripts/momentum_cross_test.py
 python scripts/momentum_emerging_test.py
 python scripts/momentum_checks.py
+python scripts/momentum_simple_rules.py
 python scripts/make_figures.py
 python scripts/verify_claims.py     # checks every number on this page
 ```
