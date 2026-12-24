@@ -20,14 +20,14 @@ significant, and in the 2024-2026 holdout the strategy did worse than buy and ho
 
 Sharpe ratios use returns in excess of T-bills. Costs are 5 bps per unit of turnover. Intervals come
 from a paired stationary bootstrap. The plan in [PROTOCOL.md](PROTOCOL.md) was committed before the
-test was run.
+test was run. [MEASUREMENTS.md](MEASUREMENTS.md) shows how each number on this page was measured.
 
 **What the model does.** It finds volatility, not direction. On days the strategy was invested, SPY
-returned 10.0% a year with 12% volatility. On days it was out, SPY returned 9.7% with 27%
+returned 10.0% a year with 12% volatility. On days it was out, SPY returned 9.6% with 27%
 volatility. Skipping the second group cuts risk a lot and gives up return in proportion to time out
 of the market: buy and hold still ended with more money ($8.50 against $5.19 per $1).
 
-**Simple rules get close.** A 200-day moving average rule scored 0.49 over the full period, so the
+**Simple rules get close.** A 200-day moving average rule scored 0.48 over the full period, so the
 HMM adds little beyond a one-line trend filter by this measure.
 
 ![Sensitivity](reports/sensitivity.png)
@@ -77,6 +77,7 @@ pytest
 python scripts/run_experiment.py    # about two minutes, writes reports/
 python scripts/audit_original.py
 python scripts/make_figures.py
+python scripts/verify_claims.py     # checks every number on this page
 ```
 
 The data file is included, so no download is needed. Sources and checks: [data/README.md](data/README.md).
