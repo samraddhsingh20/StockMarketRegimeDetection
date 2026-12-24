@@ -25,9 +25,14 @@ def stationary_bootstrap_indices(
 
 
 def bootstrap_sharpe_gap(
-    strategy: np.ndarray, benchmark: np.ndarray, reps: int, mean_block: float, seed: int
+    strategy: np.ndarray,
+    benchmark: np.ndarray,
+    reps: int,
+    mean_block: float,
+    seed: int,
+    level: float = 95.0,
 ) -> dict[str, float]:
-    """95% intervals from resampling both series on the same days, which keeps their correlation."""
+    """Intervals from resampling both series on the same days, which keeps their correlation."""
     rng = np.random.default_rng(seed)
     pair = np.column_stack([strategy, benchmark])
     draws = np.array(
@@ -38,9 +43,10 @@ def bootstrap_sharpe_gap(
     )
     gap = draws[:, 0] - draws[:, 1]
     s, b = _sharpe_columns(pair)
-    low, high = np.percentile(gap, [2.5, 97.5])
-    s_low, s_high = np.percentile(draws[:, 0], [2.5, 97.5])
-    b_low, b_high = np.percentile(draws[:, 1], [2.5, 97.5])
+    ends = [50 - level / 2, 50 + level / 2]
+    low, high = np.percentile(gap, ends)
+    s_low, s_high = np.percentile(draws[:, 0], ends)
+    b_low, b_high = np.percentile(draws[:, 1], ends)
     return {
         "strategy_low": s_low,
         "strategy_high": s_high,

@@ -43,3 +43,10 @@ Kaggle sources: `tzamrik/does-risk-grow-with-the-square-root-of-time-data`,
 - `country_etfs_daily.csv`, March 1996 to 1 April 2020: daily returns with dividends, in dollars, of 20 iShares country
   funds, from [Stock Market Dataset](https://www.kaggle.com/datasets/jacksoncrow/stock-market-dataset) (Yahoo Finance prices).
   Three funds (Korea, Taiwan, Brazil) start in 2000. `cash` is the T-bill return from the file above.
+
+# Momentum factors
+
+`momentum_daily.csv`, November 1926 to August 2025: daily momentum factor returns for the US, Europe, Japan and Asia Pacific
+without Japan, and the market return above T-bills for the last three, in dollars. From the Kenneth French data library
+through [Fama-French Factors and Portfolios](https://www.kaggle.com/datasets/nikitamanaenkov/famafrench-factors-and-portfolios)
+(copyright Eugene F. Fama and Kenneth R. French). The factor buys past winners and shorts past losers, with no trading costs.
