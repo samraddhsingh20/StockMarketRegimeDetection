@@ -43,3 +43,29 @@ Kaggle sources: `tzamrik/does-risk-grow-with-the-square-root-of-time-data`,
 - `country_etfs_daily.csv`, March 1996 to 1 April 2020: daily returns with dividends, in dollars, of 20 iShares country
   funds, from [Stock Market Dataset](https://www.kaggle.com/datasets/jacksoncrow/stock-market-dataset) (Yahoo Finance prices).
   Three funds (Korea, Taiwan, Brazil) start in 2000. `cash` is the T-bill return from the file above.
+
+# Momentum factors
+
+`momentum_daily.csv`, November 1926 to August 2025: daily momentum factor returns for the US, Europe, Japan and Asia Pacific
+without Japan, and the market return above T-bills for the last three, in dollars. From the Kenneth French data library
+through [Fama-French Factors and Portfolios](https://www.kaggle.com/datasets/nikitamanaenkov/famafrench-factors-and-portfolios)
+(copyright Eugene F. Fama and Kenneth R. French). The factor buys past winners and shorts past losers, with no trading costs.
+
+# Stock indices and currencies
+
+`global_markets_daily.csv`, January 2005 to December 2026: daily price returns of 24 countries' stock indices (local currency, no
+dividends) and 23 currencies against the dollar (spot, no interest), from
+[Global Financial Markets Daily](https://www.kaggle.com/datasets/akibshaikh07/global-financial-markets-daily-2005-2026) (Yahoo Finance).
+Closing prices are carried forward up to 5 days. For currencies, moves over 10%, and moves over 4% that reverse the next day, are
+treated as misprints and set to zero. Left out before any strategy was run: currencies with pegs or very high inflation, and three (Chile, Colombia, Indonesia)
+with over 20 misprints.
+
+# Emerging markets momentum
+
+`emerging_momentum_daily.csv`: momentum factor and market returns built by `scripts/build_emerging.py` from the daily share prices in
+[India](https://www.kaggle.com/datasets/stoicstatic/india-stock-data-nse-1990-2020),
+[Taiwan](https://www.kaggle.com/datasets/ernie55ernie/historical-price-for-taiwan-listed-and-otc-stocks),
+[Indonesia](https://www.kaggle.com/datasets/bestagi/indonesia-stock-marketidx-price-data),
+[Saudi Arabia](https://www.kaggle.com/datasets/aldukhi2/saudi-daily-stocks-history-test),
+[Poland](https://www.kaggle.com/datasets/hadzio/warsaw-stock-exchage-onbalance-volume-obv) and
+[Brazil](https://www.kaggle.com/datasets/ronaldoaf/brazil-stock-exchange-historical-quote-19952019). The raw files (about 2.5 GB) are not in the repository.

@@ -1,0 +1,19 @@
+measure,"Both, equal risk",Stock indices,Currencies
+days,4971,4971,4971
+first,2007-11-23,2007-11-23,2007-11-23
+last,2026-12-11,2026-12-11,2026-12-11
+HMM: sharpe,0.2099,0.3327,-0.0496
+Volatility scaling: sharpe,0.0345,0.1557,-0.1011
+Unmanaged momentum: sharpe,0.0239,0.136,-0.1051
+HMM vs unmanaged: gap,0.186,0.1967,0.0555
+HMM vs unmanaged: gap_low,-0.0031,0.0227,-0.1508
+HMM vs unmanaged: gap_high,0.376,0.3655,0.2599
+"HMM vs unmanaged: gap, strict",0.186,0.1967,0.0555
+"HMM vs unmanaged: gap_low, strict",-0.053,-0.0351,-0.2117
+"HMM vs unmanaged: gap_high, strict",0.4369,0.4216,0.3229
+HMM vs volatility scaling: gap,0.1754,0.1771,0.0515
+HMM vs volatility scaling: gap_low,0.047,0.0638,-0.0882
+HMM vs volatility scaling: gap_high,0.3064,0.295,0.1891
+"HMM vs volatility scaling: gap, strict",0.1754,0.1771,0.0515
+"HMM vs volatility scaling: gap_low, strict",0.0156,0.0254,-0.1241
+"HMM vs volatility scaling: gap_high, strict",0.3446,0.33,0.2288

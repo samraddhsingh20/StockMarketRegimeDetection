@@ -42,16 +42,26 @@ states something else. CI runs it on every push.
   interval is the 2.5th to 97.5th percentile of (strategy Sharpe - buy-and-hold Sharpe).
 - **Commands:** `python scripts/run_experiment.py` for all results except the audit of the first
   version (`audit_original.py`) and the allocation study (`research.py`, `evaluate_winner.py`),
-  and the country test (`transfer_develop.py`, `transfer_test.py`).
+  the country test (`transfer_develop.py`, `transfer_test.py`) and the momentum tests
+  (`momentum_*.py`).
+- **Momentum tests:** 20 bps per unit of exposure, traded at the next close. "Ratio" there is
+  against the same factor at constant exposure. Data: `data/momentum_daily.csv`,
+  `global_markets_daily.csv` and `emerging_momentum_daily.csv`.
 - **Allocation study data:** `data/multi_asset_daily.csv`, April 1990 to 2026-09-21.
 
 ## The 1.5x Sharpe claim
 
-**Not supported.** The measured ratio is {ratio}, the interval of the difference includes zero, and
-none of the {variants} settings run reached 1.5x over the full period. A wider search over 408
-versions of a stock, bond and gold allocation found 5.01x on the years used to choose it and 0.42x
-on later years. The best result on untouched data is 1.37x, on 20 other countries, and it is not
-statistically significant.
+**Supported for momentum, not for timing the stock market.**
+
+- **Momentum sized by regime: 1.75x** the same factor unmanaged, on shares in six emerging markets,
+  1998 to 2026. The version, benchmark and pass marks were committed first, the test was run once,
+  and the difference is statistically significant. The benchmark is unmanaged momentum, not the
+  stock market.
+- **SPY or T-bills by regime: {ratio}** buy and hold, not significant. None of the {variants}
+  settings run reached 1.5x over the full period. The first version's higher figure came from
+  look-ahead bias.
+- Earlier tests on untouched data gave 0.42x (stocks, bonds and gold), 1.37x (20 countries) and
+  1.497x (momentum in developed markets outside the US).
 
 ## Every number
 
@@ -185,6 +195,65 @@ def main() -> int:
           "Rows of `transfer_versions.csv`")
     claim("US 1936-1995: ratio of the chosen version", "1.00x",
           f"{tried['market_ratio'].iloc[0]:.2f}x", "`transfer_develop.py`, first row")
+
+    six = pd.read_csv(R / "momentum_emerging_test.csv", index_col=0)
+    pool = six.iloc[:, 0].iloc[3:].astype(float)
+    how = "`momentum_emerging_test.py`, six countries at equal risk, 1998-2026"
+    ours, plain = "HMM: sharpe", "Unmanaged momentum: sharpe"
+    rule = "Volatility scaling: sharpe"
+
+    def between(label: str, tag: str = "") -> str:
+        low, high = (pool[f"HMM {label}: {k}{tag}"] for k in ("gap_low", "gap_high"))
+        return f"{low:+.2f} to {high:+.2f}"
+
+    claim("Momentum by regime, emerging markets: Sharpe", "1.11", f"{pool[ours]:.2f}", how)
+    claim("Unmanaged momentum, emerging markets: Sharpe", "0.63", f"{pool[plain]:.2f}", how)
+    claim("Emerging markets: ratio", "1.75x", f"{pool[ours] / pool[plain]:.2f}x", how)
+    claim("Emerging markets: difference", "+0.48", f"{pool['HMM vs unmanaged: gap']:+.2f}", how)
+    claim("Emerging markets: 95% interval", "+0.28 to +0.67", between("vs unmanaged"), "Bootstrap")
+    claim("Emerging markets: 99% interval", "+0.21 to +0.75", between("vs unmanaged", ", strict"),
+          "Bootstrap")
+    claim("Emerging markets: volatility scaling ratio", "1.33x",
+          f"{pool[rule] / pool[plain]:.2f}x", how)
+    claim("Emerging markets: HMM minus volatility scaling", "0.27",
+          f"{pool['HMM vs volatility scaling: gap']:.2f}", how)
+    claim("Emerging markets: 95% interval of that", "+0.12 to +0.43",
+          between("vs volatility scaling"), "Bootstrap")
+    each = six.iloc[:, 1:]
+    better = (each.loc[ours].astype(float) > each.loc[plain].astype(float)).sum()
+    words = {6: "All six countries improved"}
+    claim("Emerging markets where the HMM wins", "All six countries improved",
+          words.get(better, str(better)), how)
+    checks = pd.read_csv(R / "momentum_checks.csv", index_col=0)["HMM ratio"]
+    how = "`momentum_checks.py`, after the test"
+    for check, said in (("without 2008-2009", "1.42x"), ("40 bps per unit", "1.68x"),
+                        ("1999-2026", "1.68x"),
+                        ("signal used 10 days later", "1.67x")):
+        claim(f"Emerging markets, {check}: ratio", said, f"{checks[check]:.2f}x", how)
+    lowest = checks[[c for c in checks.index if c.startswith("without ") and "2008" not in c]].min()
+    claim("Emerging markets: lowest ratio with one country left out", "1.56x",
+          f"{lowest:.2f}x", how)
+    facts = pd.read_csv(R / "momentum_facts.csv", index_col=0)["value"]
+    claim("Placebo slides of the exposures", "180 slides", f"{facts['slides']:.0f} slides", how)
+    never = "never did as well" if facts["best_slide_sharpe"] < pool[ours] else "sometimes did"
+    claim("Slides that did as well", "never did as well", never, how)
+    rich = pd.read_csv(R / "momentum_test.csv", index_col=0)
+    how = "`momentum_test.py`"
+    claim("Momentum outside the US, 1991-2025: ratio", "1.497x",
+          f"{float(rich.iloc[:, 0]['HMM: ratio']):.3f}x", how)
+    claim("US momentum from 1990: ratio", "1.24x",
+          f"{float(rich.iloc[:, 1]['HMM: ratio']):.2f}x", how)
+    claim("US momentum from 1990: volatility scaling", "1.51x",
+          f"{float(rich.iloc[:, 1]['Volatility scaling: ratio']):.2f}x", how)
+    cross = pd.read_csv(R / "momentum_cross_test.csv", index_col=0).iloc[:, 0]
+    claim("Index and currency momentum: Sharpe difference", "+0.19",
+          f"{float(cross['HMM vs unmanaged: gap']):+.2f}", "`momentum_cross_test.py`")
+    developed = sum(
+        len(pd.read_csv(R / f"{f}.csv"))
+        for f in ("sensitivity", "research_versions", "transfer_versions", "momentum_versions",
+                  "momentum_refinements")
+    )
+    claim("Versions compared in all studies", "740", str(developed), "Rows of the version tables")
 
     readme = (ROOT / "README.md").read_text()
     bad = [

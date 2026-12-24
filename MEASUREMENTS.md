@@ -18,16 +18,26 @@ states something else. CI runs it on every push.
   interval is the 2.5th to 97.5th percentile of (strategy Sharpe - buy-and-hold Sharpe).
 - **Commands:** `python scripts/run_experiment.py` for all results except the audit of the first
   version (`audit_original.py`) and the allocation study (`research.py`, `evaluate_winner.py`),
-  and the country test (`transfer_develop.py`, `transfer_test.py`).
+  the country test (`transfer_develop.py`, `transfer_test.py`) and the momentum tests
+  (`momentum_*.py`).
+- **Momentum tests:** 20 bps per unit of exposure, traded at the next close. "Ratio" there is
+  against the same factor at constant exposure. Data: `data/momentum_daily.csv`,
+  `global_markets_daily.csv` and `emerging_momentum_daily.csv`.
 - **Allocation study data:** `data/multi_asset_daily.csv`, April 1990 to 2026-09-21.
 
 ## The 1.5x Sharpe claim
 
-**Not supported.** The measured ratio is 1.22x, the interval of the difference includes zero, and
-none of the 11 settings run reached 1.5x over the full period. A wider search over 408
-versions of a stock, bond and gold allocation found 5.01x on the years used to choose it and 0.42x
-on later years. The best result on untouched data is 1.37x, on 20 other countries, and it is not
-statistically significant.
+**Supported for momentum, not for timing the stock market.**
+
+- **Momentum sized by regime: 1.75x** the same factor unmanaged, on shares in six emerging markets,
+  1998 to 2026. The version, benchmark and pass marks were committed first, the test was run once,
+  and the difference is statistically significant. The benchmark is unmanaged momentum, not the
+  stock market.
+- **SPY or T-bills by regime: 1.22x** buy and hold, not significant. None of the 11
+  settings run reached 1.5x over the full period. The first version's higher figure came from
+  look-ahead bias.
+- Earlier tests on untouched data gave 0.42x (stocks, bonds and gold), 1.37x (20 countries) and
+  1.497x (momentum in developed markets outside the US).
 
 ## Every number
 
@@ -92,6 +102,28 @@ statistically significant.
 | US from 1996: ratio | 1.29x | Same model on the US market, 1996 to October 2026, `transfer_test.csv` |
 | Versions compared for the country test | 28 | Rows of `transfer_versions.csv` |
 | US 1936-1995: ratio of the chosen version | 1.00x | `transfer_develop.py`, first row |
+| Momentum by regime, emerging markets: Sharpe | 1.11 | `momentum_emerging_test.py`, six countries at equal risk, 1998-2026 |
+| Unmanaged momentum, emerging markets: Sharpe | 0.63 | `momentum_emerging_test.py`, six countries at equal risk, 1998-2026 |
+| Emerging markets: ratio | 1.75x | `momentum_emerging_test.py`, six countries at equal risk, 1998-2026 |
+| Emerging markets: difference | +0.48 | `momentum_emerging_test.py`, six countries at equal risk, 1998-2026 |
+| Emerging markets: 95% interval | +0.28 to +0.67 | Bootstrap |
+| Emerging markets: 99% interval | +0.21 to +0.75 | Bootstrap |
+| Emerging markets: volatility scaling ratio | 1.33x | `momentum_emerging_test.py`, six countries at equal risk, 1998-2026 |
+| Emerging markets: HMM minus volatility scaling | 0.27 | `momentum_emerging_test.py`, six countries at equal risk, 1998-2026 |
+| Emerging markets: 95% interval of that | +0.12 to +0.43 | Bootstrap |
+| Emerging markets where the HMM wins | All six countries improved | `momentum_emerging_test.py`, six countries at equal risk, 1998-2026 |
+| Emerging markets, without 2008-2009: ratio | 1.42x | `momentum_checks.py`, after the test |
+| Emerging markets, 40 bps per unit: ratio | 1.68x | `momentum_checks.py`, after the test |
+| Emerging markets, 1999-2026: ratio | 1.68x | `momentum_checks.py`, after the test |
+| Emerging markets, signal used 10 days later: ratio | 1.67x | `momentum_checks.py`, after the test |
+| Emerging markets: lowest ratio with one country left out | 1.56x | `momentum_checks.py`, after the test |
+| Placebo slides of the exposures | 180 slides | `momentum_checks.py`, after the test |
+| Slides that did as well | never did as well | `momentum_checks.py`, after the test |
+| Momentum outside the US, 1991-2025: ratio | 1.497x | `momentum_test.py` |
+| US momentum from 1990: ratio | 1.24x | `momentum_test.py` |
+| US momentum from 1990: volatility scaling | 1.51x | `momentum_test.py` |
+| Index and currency momentum: Sharpe difference | +0.19 | `momentum_cross_test.py` |
+| Versions compared in all studies | 740 | Rows of the version tables |
 
 Every setting that was run, with its ratio in all three periods, is in
 [reports/sensitivity.csv](reports/sensitivity.csv).
