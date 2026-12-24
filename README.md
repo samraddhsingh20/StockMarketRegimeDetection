@@ -1,44 +1,97 @@
-# StockMarketRegimeDetection: Unsupervised Regime Switching via Hidden Markov Models
+# Stock Market Regime Detection
 
-A production-grade quantitative pipeline that uses statistical learning to dynamically identify market regimes (e.g., Bull/Low-Vol vs. Bear/High-Vol) without relying on lagging, arbitrary moving averages.
+A Gaussian hidden Markov model labels each trading day as calm or stressed, and a strategy holds SPY
+in calm regimes and Treasury bills in stressed ones. Everything is tested walk-forward: each day's
+label uses only data available at that day's close.
 
-## 🧠 Quantitative Rationale
+**Result, 2000 to September 2026, after costs:** a Sharpe ratio of 0.50 against 0.41 for buy and hold
+(1.22x), with a maximum drawdown of 17% against 55%. The Sharpe gain is not statistically
+significant, and in the 2024-2026 holdout the strategy did worse than buy and hold.
 
-Traditional retail strategies rely on static thresholds or moving average crossovers, which suffer from severe lag and fail to capture the underlying state of the market. This project treats the stock market as a stochastic process governed by unobservable (latent) states. By identifying these states using a Hidden Markov Model (HMM), the strategy dynamically scales risk exposure, moving to cash during mathematically inferred crash regimes.
+![Growth and drawdown](reports/wealth_drawdown.png)
 
-## 📐 Mathematical Framework
+## Results
 
-The system models the market using a discrete-time, continuous-observation Gaussian Hidden Markov Model.
+| Period | Strategy Sharpe | Buy and hold | Ratio | 95% interval for the difference |
+|---|---|---|---|---|
+| Full walk-forward, 2000 to Sep 2026 | 0.50 | 0.41 | 1.22x | -0.26 to +0.43 |
+| 2018 to 2023 | 0.63 | 0.56 | 1.12x | -0.71 to +0.79 |
+| Holdout, 2024 to Sep 2026 | 0.72 | 1.02 | 0.70x | -1.15 to +0.43 |
 
-**1. Latent States:** 
-Let $S_t \in \{1, 2, \dots, K\}$ be the unobservable market regime at time $t$. The sequence of states follows a Markov chain dictated by a transition probability matrix:
-$$\mathbf{P}_{ij} = P(S_t = j \mid S_{t-1} = i)$$
+Sharpe ratios use returns in excess of T-bills. Costs are 5 bps per unit of turnover. Intervals come
+from a paired stationary bootstrap. The plan in [PROTOCOL.md](PROTOCOL.md) was committed before the
+test was run. [MEASUREMENTS.md](MEASUREMENTS.md) shows how each number on this page was measured.
 
-**2. Observations (Emissions):** 
-At each time $t$, we observe a feature vector $X_t$ (comprising Log Returns and Realized Volatility). We assume these observations are drawn from a multivariate Gaussian distribution dependent on the current state:
-$$X_t \mid S_t=k \sim \mathcal{N}(\mu_k, \Sigma_k)$$
+**What the model does.** It finds volatility, not direction. On days the strategy was invested, SPY
+returned 10.0% a year with 12% volatility. On days it was out, SPY returned 9.6% with 27%
+volatility. Skipping the second group cuts risk a lot and gives up return in proportion to time out
+of the market: buy and hold still ended with more money ($8.50 against $5.19 per $1).
 
-**3. Optimization (Expectation-Maximization):** 
-The model parameters (transition probabilities, means, and covariances) are estimated using the **Baum-Welch algorithm** to maximize the likelihood of the observed data. 
+**Simple rules get close.** A 200-day moving average rule scored 0.48 over the full period, so the
+HMM adds little beyond a one-line trend filter by this measure.
 
-**4. Inference:** 
-Out-of-sample regimes are decoded using the model's posterior probabilities to assign the most likely state to each trading day.
+![Sensitivity](reports/sensitivity.png)
 
-## 🛡️ Engineering Rigor: Solving Quant Pitfalls
+Every variant that was run is shown. The holdout figures are in
+[reports/sensitivity.csv](reports/sensitivity.csv).
 
-This repository explicitly addresses common pitfalls that ruin amateur backtests:
-*   **Look-Ahead Bias Elimination:** Features are engineered using strictly historical rolling windows. In the backtester, the predicted regime at time $t$ is applied to the returns at time $t+1$.
-*   **Stationarity:** Models are trained strictly on stationary features (log returns and rolling standard deviation), never on absolute price levels.
-*   **Label Switching Problem:** HMMs are initialized randomly, meaning "State 0" might be a bull market in one run and a bear market in the next. This codebase mathematically anchors the states by sorting the learned covariance matrices post-training, guaranteeing State 0 is always the lowest-variance regime.
-*   **Strict Out-of-Sample Testing:** The system enforces a rigid temporal train/test split. The model never sees the test data during the Baum-Welch optimization phase.
+## Correction to the first version
 
-## 🚀 Quick Start
+The first version of this repository fitted one model on 2000-2017 and then called
+`GaussianHMM.predict` on the whole 2018-2023 window. That runs the Viterbi algorithm, which chooses
+the best state path given *all* the observations, so a label in 2019 depended on data up to 2023.
+Shifting labels by a day does not remove this.
 
-**1. Clone and Install**
+| State inference, all else unchanged | Strategy Sharpe | Buy and hold | Ratio |
+|---|---|---|---|
+| Viterbi on the whole window (original) | 1.01 | 0.55 | 1.85x |
+| Filtered probabilities (causal) | 0.68 | 0.55 | 1.23x |
+
+The two methods disagree on 62 of 1,509 days, and those days account for nearly all of the lost
+performance. `python scripts/audit_original.py` reproduces the table. These use the original's
+Sharpe ratio, with no cash rate, so they differ slightly from the results above.
+
+## How it works
+
+1. **Features** (`data.py`): daily log return and 14-day realised volatility.
+2. **Fitting** (`hmm.py`): two-state Gaussian HMM by Baum-Welch, best of five restarts, states ordered
+   by return variance so that 0 is always calm. hmmlearn does the production fits. `baum_welch` is a
+   from-scratch version, and a test checks that the two agree.
+3. **Inference** (`hmm.py`): a forward filter gives P(state today | data up to today). hmmlearn has no
+   public function for this.
+4. **Walk-forward** (`walkforward.py`): refit after the last close of each year on all earlier data, then
+   filter through the next year.
+5. **Backtest** (`backtest.py`): vectorised pandas. A signal at one close earns the next day's return.
+   Idle money earns the T-bill rate.
+6. **Inference on Sharpe** (`stats.py`): paired stationary bootstrap and a circular-shift timing test.
+
+`tests/test_no_lookahead.py` replaces all data after a cut-off with noise and checks that no signal
+before the cut-off changes.
+
+## Run it
+
 ```bash
-git clone https://github.com/samraddhsingh20/StockMarketRegimeDetection.git
-cd StockMarketRegimeDetection
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-python main.py
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+python scripts/run_experiment.py    # about two minutes, writes reports/
+python scripts/audit_original.py
+python scripts/make_figures.py
+python scripts/verify_claims.py     # checks every number on this page
+```
+
+The data file is included, so no download is needed. Sources and checks: [data/README.md](data/README.md).
+
+## Limitations
+
+- One asset. US equities since 1993 are a favourable sample, and SPY was chosen knowing that.
+- 14-day volatility is built from overlapping windows, so consecutive observations are not
+  independent given the state, as the model assumes. This makes regimes look more persistent.
+- Daily returns have fatter tails than a Gaussian, so single large moves can flip the state.
+- A signal computed from the close is traded at that close. Waiting one more day gives 1.14x.
+- 145 position changes in 26.7 years is a small sample of decisions.
+- Taxes are ignored.
+
+## Development
+
+First written with AI assistance (Gemini), then audited and rebuilt in December 2026 with Claude.
