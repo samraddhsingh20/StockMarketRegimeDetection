@@ -84,6 +84,8 @@ statistically significant.
 | Countries: 95% interval of the difference | -0.20 to +0.40 | Bootstrap, `transfer_test.csv` |
 | Countries: HMM drawdown | 35% | `transfer_test.py`, 20 funds, 10 bps, traded at the next close, `transfer_test.csv` |
 | Countries: buy-and-hold drawdown | 62% | `transfer_test.py`, 20 funds, 10 bps, traded at the next close, `transfer_test.csv` |
+| Countries to December 2019: HMM ratio | 1.15x | `transfer_daily.csv` without 2020, checked after the test |
+| Countries to December 2019: best rule, ratio | 1.14x | `transfer_daily.csv` without 2020, checked after the test |
 | Countries where the HMM wins | 13 of 20 | `transfer_by_country.csv` |
 | US from 1996: HMM Sharpe | 0.64 | Same model on the US market, 1996 to October 2026, `transfer_test.csv` |
 | US from 1996: buy-and-hold Sharpe | 0.50 | Same model on the US market, 1996 to October 2026, `transfer_test.csv` |

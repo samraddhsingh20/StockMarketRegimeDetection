@@ -50,6 +50,8 @@ first. 28 versions were compared on US data to 1995, and the chosen one was run 
 - The strategy had the higher Sharpe in 13 of 20 countries, and a maximum drawdown of 35% against 62%.
 - The 95% interval of the Sharpe difference is -0.20 to +0.40, so the gain is **not statistically
   significant**. It is also about the same as the simple trend rule's.
+- The data file ends on 1 April 2020, just after a crash, which flatters any strategy that steps aside. Stopping in
+  December 2019 instead, the ratio is 1.15x, and 1.14x for the trend rule. This was checked after the test.
 - On the US market from 1996 to October 2026, data that earlier studies here had already used, the same
   model scored 0.64 against 0.50 (1.29x).
 - On the US development years, 1936-1995, it was no better than buy and hold (1.00x).
