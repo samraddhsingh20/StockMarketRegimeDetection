@@ -35,6 +35,26 @@ HMM adds little beyond a one-line trend filter by this measure.
 Every variant that was run is shown. The holdout figures are in
 [reports/sensitivity.csv](reports/sensitivity.csv).
 
+## Can a better design reach twice the Sharpe?
+
+A second study let the HMM steer a stock, bond and gold portfolio. [RESEARCH_PLAN.md](RESEARCH_PLAN.md) set
+the periods and the selection rule first. 408 versions were compared on 1998-2012 only, and the chosen
+one was then run once on 2013 to September 2026.
+
+| Sharpe ratio | 1998-2012 (used to choose) | 2013 on (final test) |
+|---|---|---|
+| Chosen HMM allocation | 0.95 | **0.34** |
+| Same portfolio engine without the HMM | 0.94 | 0.51 |
+| Equal-weight stocks, bonds and gold | 0.66 | 0.73 |
+| SPY buy and hold | 0.19 | 0.81 |
+| Chosen version relative to SPY | 5.01x | **0.42x** |
+
+**It did not.** The 5x in the development period did not carry over. The chosen version held mostly bonds,
+which did well before 2013 and badly after 2020. The no-HMM engine matched it in development and beat it
+in the final test, so the regime model added nothing here. Over 1998-2026, simply holding equal
+weights has 1.55x the Sharpe of SPY with no model at all, so a lift over SPY alone says little about
+an HMM.
+
 ## Correction to the first version
 
 The first version of this repository fitted one model on 2000-2017 and then called
@@ -76,6 +96,8 @@ pip install -e ".[dev]"
 pytest
 python scripts/run_experiment.py    # about two minutes, writes reports/
 python scripts/audit_original.py
+python scripts/research.py          # about one minute
+python scripts/evaluate_winner.py
 python scripts/make_figures.py
 python scripts/verify_claims.py     # checks every number on this page
 ```

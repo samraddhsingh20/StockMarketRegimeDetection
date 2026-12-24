@@ -1,0 +1,10 @@
+{
+  "universe": "stocks+bonds+gold",
+  "observations": "returns+vix",
+  "n_states": 2,
+  "weights": "min_variance",
+  "vol_scale": true,
+  "trend": false,
+  "stress_cut": false,
+  "blend": true
+}

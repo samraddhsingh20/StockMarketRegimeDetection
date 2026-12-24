@@ -40,12 +40,15 @@ states something else. CI runs it on every push.
 - **Uncertainty:** paired stationary bootstrap, 5,000 resamples, mean block 21 days, seed 7. The
   interval is the 2.5th to 97.5th percentile of (strategy Sharpe - buy-and-hold Sharpe).
 - **Commands:** `python scripts/run_experiment.py` for all results except the audit of the first
-  version, which is `python scripts/audit_original.py`.
+  version (`audit_original.py`) and the allocation study (`research.py`, `evaluate_winner.py`).
+- **Allocation study data:** `data/multi_asset_daily.csv`, April 1990 to 2026-09-21.
 
 ## The 1.5x Sharpe claim
 
 **Not supported.** The measured ratio is {ratio}, the interval of the difference includes zero, and
-none of the {variants} settings run reached 1.5x over the full period.
+none of the {variants} settings run reached 1.5x over the full period. A wider search over 408
+versions of a stock, bond and gold allocation found 5.01x on the years used to choose it and 0.42x
+on later years.
 
 ## Every number
 
@@ -124,6 +127,28 @@ def main() -> int:
     claim("First version, ratio with causal states", "1.23x", f"{fil['ratio']:.2f}x", old)
     claim("Days the two methods disagree", "62", f"{fil['days_unlike_original']:.0f}", old)
     claim("Days in that test", "1,509", f"{audit_days:,}", old)
+
+    alloc = pd.read_csv(R / "allocation_performance.csv", index_col=[0, 1])
+    versions = pd.read_csv(R / "research_versions.csv")
+    claim("Versions compared in the allocation study", "408", str(len(versions)),
+          "Rows of `research_versions.csv`")
+    ours, spy, mix = "Regime allocation", "SPY buy and hold", "Equal-weight mix"
+    dev, final, both = "Development (1998-2012)", "Final test (2013 on)", "Combined (1998 on)"
+    run = "`research.py` then `evaluate_winner.py`, 5 bps, next-day trading"
+    for name, a, b in (
+        (ours, "0.95", "0.34"),
+        ("Same engine, no HMM", "0.94", "0.51"),
+        (mix, "0.66", "0.73"),
+        (spy, "0.19", "0.81"),
+    ):
+        for period, said in ((dev, a), (final, b)):
+            claim(f"{name}, {period}: Sharpe", said, f"{alloc.loc[(period, name), 'sharpe']:.2f}",
+                  run)
+    for period, said in ((dev, "5.01x"), (final, "0.42x")):
+        lift = alloc.loc[(period, spy), "sharpe_lift_of_strategy"]
+        claim(f"{ours} relative to SPY, {period}", said, f"{lift:.2f}x", run)
+    mix_lift = alloc.loc[(both, mix), "sharpe"] / alloc.loc[(both, spy), "sharpe"]
+    claim("Equal-weight mix relative to SPY, 1998 on", "1.55x", f"{mix_lift:.2f}x", run)
 
     readme = (ROOT / "README.md").read_text()
     bad = [

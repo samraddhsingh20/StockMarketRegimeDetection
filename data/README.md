@@ -16,3 +16,21 @@ returns have a 0.994 correlation with Kenneth French's US market return (to 31 A
 
 `python scripts/refresh_data.py` rebuilds the file from Yahoo Finance.
 Because of the CC BY-NC source, this file is for non-commercial use.
+
+# Multi-asset data
+
+`multi_asset_daily.csv`, 1990-04-03 to 2026-09-21, on US stock trading days. Daily simple returns:
+
+- `stocks`: Kenneth French's US market return until SPY starts (February 1993), then SPY as above.
+- `bonds`: 10-year Treasury. A par bond repriced daily from the Treasury par yield, less 0.15% a year,
+  until July 2002 and after 20 June 2024. Between those dates, the ETF IEF. On the 5,469 days with
+  both, their correlation is 0.96 and annual means are 3.3% (repriced) and 3.7% (IEF).
+- `gold`: London PM fix less 0.4% a year until January 2007, then the ETF GLD.
+- `cash`: yesterday's 3-month Treasury yield divided by 252.
+- `vix`: VIX close.
+
+Kaggle sources: `tzamrik/does-risk-grow-with-the-square-root-of-time-data`,
+`johnnykhan1/canada-us-government-bond-yields`, `nitirajkulkarni/ief-stock-performance`,
+`lsind18/daily-london-metal-fix-prices`, `paulhoyle/cross-asset-etf-dataset`,
+`waelelghazzawi/multi-asset-etf-returns-factor-benchmarks`,
+`guillemservera/vix-cboe-volatility-index-daily-updated`, `joebeachcapital/vix-cboe-volatility-index`.

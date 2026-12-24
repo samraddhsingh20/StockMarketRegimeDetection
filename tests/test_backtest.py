@@ -8,6 +8,7 @@ from regime_detection.experiment import ROOT, load_config, override, regime_targ
 from regime_detection.stats import (
     bootstrap_sharpe_gap,
     circular_shift_pvalue,
+    deflated_sharpe,
     stationary_bootstrap_indices,
 )
 
@@ -101,3 +102,12 @@ def test_shipped_data_and_features():
 def test_override_rejects_typos():
     with pytest.raises(KeyError):
         override(load_config(), {"strategy.cost_bp": 1})
+
+
+def test_deflated_sharpe_rejects_the_best_of_many_worthless_strategies():
+    noise = np.random.default_rng(0).normal(0, 0.01, (300, 2500))
+    trials = np.array([sharpe(x) for x in noise])
+    best = noise[trials.argmax()]
+    assert sharpe(best) > 0.7  # looks good on its own
+    assert deflated_sharpe(best, trials)["probability"] < 0.9
+    assert deflated_sharpe(best + 0.002, trials)["probability"] > 0.99
