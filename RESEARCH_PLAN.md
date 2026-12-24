@@ -57,3 +57,15 @@ of the regime forecast. Choices: assets, weights, volatility scaling and trend f
 3. Bootstrap intervals for each difference.
 4. The deflated Sharpe ratio for the development result, counting all versions tried.
 5. The combined 1998 to 2026 figures, labelled as partly in-sample.
+
+## Amendment, after round 1 and before any use of the final period
+
+Round 1 (`reports/research_round1.csv`, development period only) chose a 3-state HMM with minimum
+variance weights, development Sharpe 0.87. The best controls without an HMM scored 0.94 to 0.97, so
+the regime covariance on its own is a worse risk forecast than a simple exponentially weighted one. A
+likely reason: a regime model can only move between two or three fixed covariances and knows nothing
+about slow drift, while the weighted average follows drift but reacts late.
+
+Round 2 adds one choice, **blend**: on = average the regime covariance and the exponentially weighted
+covariance. This doubles the HMM versions to 384. With the controls, **408 versions** are counted from
+here on. The selection rule, controls, periods and costs are unchanged, and this is the last round.
