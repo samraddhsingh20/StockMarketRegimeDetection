@@ -54,9 +54,10 @@ states something else. CI runs it on every push.
 **Supported for momentum, not for timing the stock market.**
 
 - **Momentum sized by regime: 1.75x** the same factor unmanaged, on shares in six emerging markets,
-  1998 to 2026. The version, benchmark and pass marks were committed first, the test was run once,
-  and the difference is statistically significant. The benchmark is unmanaged momentum, not the
-  stock market.
+  1998 to 2026, before the cost of trading each share. At typical emerging-market costs neither side
+  makes money as tested. The version, benchmark and pass marks were committed first, the test was
+  run once, and the difference is statistically significant. The benchmark is unmanaged momentum,
+  not the stock market.
 - **SPY or T-bills by regime: {ratio}** buy and hold, not significant. None of the {variants}
   settings run reached 1.5x over the full period. The first version's higher figure came from
   look-ahead bias.
@@ -240,6 +241,37 @@ def main() -> int:
           f"{best['ratio']:.2f}x", how)
     claim("Emerging markets: HMM minus that rule, 95% interval", "-0.19 to +0.25",
           f"{best['low']:+.2f} to {best['high']:+.2f}", how)
+    panic = simple.loc["out in falling, volatile markets (after Daniel and Moskowitz)"]
+    six_month = simple.loc["six-month volatility (Barroso and Santa-Clara)"]
+    claim("Emerging markets, six-month volatility rule: ratio", "1.31x",
+          f"{six_month['ratio']:.2f}x", how)
+    claim("Emerging markets, out in falling, volatile markets: ratio", "1.52x",
+          f"{panic['ratio']:.2f}x", how)
+    robust = pd.read_csv(R / "momentum_robustness.csv", index_col=0)["value"]
+    how = "`momentum_robustness.py`, after the test"
+    claim("Emerging markets: 95% interval of the ratio", "1.30x to 4.96x",
+          f"{robust['ratio_low']:.2f}x to {robust['ratio_high']:.2f}x", how)
+    claim("Emerging markets: p-value corrected for all versions", "p = 0.003",
+          f"p = {robust['p_corrected_for_all_versions']:.3f}", how)
+    limit = pd.read_csv(R / "momentum_breakeven.csv").set_index(
+        ["factor", "strategy", "borrow_per_year"])["breakeven_bps"]
+    how = "`momentum_costs.py`, after the test"
+    daily, slow = "re-formed daily, as tested", "spread over 21 days"
+    claim("Cost per trade at which the HMM portfolio earns nothing", "22 bps per trade",
+          f"{int(limit[daily, 'hmm', 0.0])} bps per trade", how)
+    claim("The same with 5% borrowing", "14 bps", f"{limit[daily, 'hmm', 0.05]:.0f} bps", how)
+    claim("The same, trades spread over 21 days", "56 and 33 bps",
+          f"{limit[slow, 'hmm', 0.0]:.0f} and {limit[slow, 'hmm', 0.05]:.0f} bps", how)
+    cost = pd.read_csv(R / "momentum_costs.csv").set_index(
+        ["factor", "borrow_per_year", "bps_per_trade"])
+    for bps, borrow in ((0, 0.0), (10, 0.0), (10, 0.02), (20, 0.02), (30, 0.05), (50, 0.0)):
+        row = [cost.loc[(f, borrow, bps), s] for f in (daily, slow) for s in ("hmm", "unmanaged")]
+        said = {(0, 0.0): "1.15 | 0.63 | 1.11 | 0.57", (10, 0.0): "0.64 | 0.20 | 0.92 | 0.42",
+                (10, 0.02): "0.46 | 0.04 | 0.73 | 0.25", (20, 0.02): "-0.05 | -0.40 | 0.53 | 0.10",
+                (30, 0.05): "-0.83 | -1.08 | 0.06 | -0.30",
+                (50, 0.0): "-1.41 | -1.54 | 0.13 | -0.19"}[bps, borrow]
+        claim(f"Sharpe at {bps} bps per trade and {borrow:.0%} borrowing", said,
+              " | ".join(f"{v:.2f}" for v in row), how)
     how = "`momentum_checks.py`, after the test"
     facts = pd.read_csv(R / "momentum_facts.csv", index_col=0)["value"]
     claim("Placebo slides of the exposures", "180 slides", f"{facts['slides']:.0f} slides", how)

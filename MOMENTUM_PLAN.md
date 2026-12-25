@@ -130,4 +130,7 @@ idea and not of a strategy someone could have run. Trading inside the factor is 
   (`scripts/momentum_simple_rules.py`). Market trend plus volatility scaling got 1.70x, and the HMM's lead over it (0.03, interval -0.19 to +0.25) is not
   significant. The pass mark for crediting the HMM was met as written, but a wider comparison does not show that the HMM is needed.
 
+- **Added later: costs.** Charging for every share traded (`scripts/momentum_costs.py`), the HMM portfolio as tested earns nothing at 22 bps per trade, and less if
+  borrowing is charged. Published costs in these markets were 32 to 60 bps in 2007-2008. The 1.75x is therefore a result before trading costs.
+
 **Research stops here.** The version is fixed, and no further rounds were run after a clean pass.

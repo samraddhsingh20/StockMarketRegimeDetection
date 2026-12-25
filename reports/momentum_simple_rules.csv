@@ -3,3 +3,5 @@ volatility scaling,0.8411,1.3259,0.2687,0.1172,0.4266
 variance scaling,0.9262,1.4601,0.1836,0.013,0.3764
 market trend,0.8762,1.3813,0.2336,-0.016,0.4728
 market trend + volatility scaling,1.0774,1.6985,0.0324,-0.1899,0.2462
+six-month volatility (Barroso and Santa-Clara),0.8321,1.3117,0.2777,0.1053,0.4533
+"out in falling, volatile markets (after Daniel and Moskowitz)",0.9615,1.5159,0.1483,-0.0637,0.3481

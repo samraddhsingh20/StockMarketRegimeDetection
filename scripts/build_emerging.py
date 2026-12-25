@@ -85,7 +85,8 @@ def brazil(raw: Path) -> pd.DataFrame:
 COUNTRIES = {f.__name__: f for f in (india, taiwan, indonesia, saudi, poland, brazil)}
 
 
-def factor(prices: pd.DataFrame) -> pd.DataFrame:
+def panel(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Clean daily returns, and which shares are liquid enough to be ranked each day."""
     d = prices.assign(date=pd.to_datetime(prices["date"]))
     d = d[(d["close"] > 0) & d["volume"].notna()].drop_duplicates(["date", "share"], keep="last")
     close = d.pivot(index="date", columns="share", values="close").sort_index()
@@ -101,6 +102,10 @@ def factor(prices: pd.DataFrame) -> pd.DataFrame:
     returns = returns.mask(returns.abs() > MISPRINT, 0.0)
     gap = close.index.to_series().diff().dt.days > 15
     returns[gap] = np.nan
+    return returns, eligible
+
+
+def factor(returns: pd.DataFrame, eligible: pd.DataFrame) -> pd.DataFrame:
     out = cross_momentum(returns, eligible)
     invested = eligible.any(axis=1).shift(1, fill_value=False).loc[out.index]
     return out[invested & (out["momentum"] != 0)]
@@ -110,7 +115,7 @@ def main() -> None:
     raw = Path(sys.argv[1])
     columns = {}
     for name, read in COUNTRIES.items():
-        f = factor(read(raw / name))
+        f = factor(*panel(read(raw / name)))
         columns |= {f"{name}_momentum": f["momentum"], f"{name}_market": f["market"]}
         print(name, f.index[0].date(), f.index[-1].date(), len(f), flush=True)
     table = pd.DataFrame(columns).sort_index()

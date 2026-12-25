@@ -1,0 +1,13 @@
+factor,bps_per_trade,borrow_per_year,hmm_minus,gap,gap_low,gap_high
+"re-formed daily, as tested",0,0.0,unmanaged,0.5195,0.325,0.7183
+"re-formed daily, as tested",0,0.0,trend and volatility rule,0.0241,-0.1988,0.2372
+"re-formed daily, as tested",10,0.02,unmanaged,0.4269,0.2314,0.6252
+"re-formed daily, as tested",10,0.02,trend and volatility rule,-0.045,-0.267,0.1694
+"re-formed daily, as tested",20,0.05,unmanaged,0.3249,0.1227,0.525
+"re-formed daily, as tested",20,0.05,trend and volatility rule,-0.1253,-0.3504,0.0918
+spread over 21 days,0,0.0,unmanaged,0.5441,0.342,0.7448
+spread over 21 days,0,0.0,trend and volatility rule,0.0171,-0.2144,0.2416
+spread over 21 days,10,0.02,unmanaged,0.48,0.2773,0.6765
+spread over 21 days,10,0.02,trend and volatility rule,-0.0156,-0.2479,0.2096
+spread over 21 days,20,0.05,unmanaged,0.4061,0.2042,0.6026
+spread over 21 days,20,0.05,trend and volatility rule,-0.0596,-0.2919,0.1639

@@ -1,0 +1,13 @@
+factor,strategy,borrow_per_year,breakeven_bps,traded_per_year
+"re-formed daily, as tested",hmm,0.0,22.54,50.78
+"re-formed daily, as tested",hmm,0.05,13.82,50.78
+"re-formed daily, as tested",trend and volatility rule,0.0,24.31,39.4
+"re-formed daily, as tested",trend and volatility rule,0.05,15.88,39.4
+"re-formed daily, as tested",unmanaged,0.0,14.56,54.29
+"re-formed daily, as tested",unmanaged,0.05,5.27,54.29
+spread over 21 days,hmm,0.0,56.39,18.7
+spread over 21 days,hmm,0.05,32.91,18.7
+spread over 21 days,trend and volatility rule,0.0,58.49,15.17
+spread over 21 days,trend and volatility rule,0.05,36.77,15.17
+spread over 21 days,unmanaged,0.0,37.57,18.31
+spread over 21 days,unmanaged,0.05,10.08,18.31
