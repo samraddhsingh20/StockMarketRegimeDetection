@@ -162,3 +162,12 @@ Trades are spread over 21 days, as in the cheaper version of round 6. Weights an
 **Expectation.** A pass is unlikely. The model learned from shares, whose momentum crashes when the whole market rebounds. Commodities share less of a common market, so their crashes may look different.
 
 **Whatever happens, this is reported and research stops.**
+
+## Outcome of round 7 (added after it)
+
+- **1.30x** after all costs (Sharpe 0.52 against 0.40). **Below the 1.5 mark, so not a pass.**
+- The difference is +0.12. Its 95% interval is just above zero (+0.006 to +0.227), and the stricter one is not (-0.03 to +0.26).
+- **Not credited to the HMM.** Its lead over trend plus volatility scaling is 0.02, with an interval of -0.13 to +0.17.
+- Before the run, the script was rehearsed on prices with random signs, and the bootstrap was limited to the comparisons shown to save time. Nothing else changed.
+
+**Research is closed.** The version has now been tested on shares, indices, currencies and commodities. Further rounds on what is left would mostly be a search for a lucky number.

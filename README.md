@@ -10,10 +10,12 @@ model expects a momentum crash.
 | Strategy | Data | Sharpe | Benchmark | Ratio | Difference, 95% interval |
 |---|---|---|---|---|---|
 | **Momentum by regime**, before the cost of trading each share | Shares in six emerging markets, 1998 to 2026, tested once | 1.11 | 0.63, same factor unmanaged | **1.75x** | +0.28 to +0.67 |
+| **Same version, after all costs** | 27 commodity futures, 1975 to March 2024, tested once | 0.52 | 0.40, same factor unmanaged | 1.30x | +0.01 to +0.23 |
 | SPY or T-bills by regime, after costs | SPY, 2000 to September 2026 | 0.50 | 0.41, buy and hold | 1.22x | -0.26 to +0.43 |
 
 The momentum gain is statistically significant, but it is a research result: at typical emerging-market trading costs neither momentum
-portfolio makes money as tested ([details](#what-real-trading-costs-do)). The SPY gain is not significant, although maximum drawdown fell from 55% to 17%.
+portfolio makes money as tested ([details](#what-real-trading-costs-do)). Commodity futures are cheap to trade, and
+there the gain survives all costs but is smaller, and only just significant. The SPY gain is not significant, although maximum drawdown fell from 55% to 17%.
 
 ![Momentum by regime](reports/momentum_growth.png)
 
@@ -29,7 +31,7 @@ Four HMMs learn regimes from US momentum since 1926. For each regime they record
 day, filtered probabilities give a forecast, and exposure is forecast mean over forecast variance, between 0 and 1.5. The model never sees the test
 countries. [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md) fixed each test and its pass marks in a commit before the data was used.
 
-**Every single-shot test in this repository, in order.** 740 versions were compared on development data to reach the last row.
+**Every single-shot test in this repository, in order.** 740 versions were compared on development data to reach the version in the last three rows.
 
 | Test | Result | Pass? |
 |---|---|---|
@@ -37,9 +39,10 @@ countries. [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md) fixed each test and its pass mar
 | Stock market timing, 20 countries, to April 2020 | 1.37x, not significant | No |
 | Momentum in Europe, Japan and Asia Pacific, 1991 to 2025 | 1.497x, significant | Narrowly missed 1.5 |
 | Same model, slower trading: momentum across 24 indices and 23 currencies | +0.19 Sharpe, not quite significant | No |
-| Same version again: momentum in shares of six emerging markets | **1.75x**, significant | **Yes** |
+| Same version again: momentum in shares of six emerging markets | **1.75x** before share trading costs, significant | **Yes**, before those costs |
+| Same version again: momentum in 27 commodity futures, all costs included | 1.30x, just significant | No, below 1.5 |
 
-**The last test in detail**
+**The emerging markets test in detail**
 
 - The 95% interval of the ratio itself is wide, 1.30x to 4.96x. 80% of bootstrap draws reach 1.5x.
 - The difference stays significant if its p-value is multiplied by 740, once for every version ever tried (p = 0.003).
@@ -82,6 +85,23 @@ The 1.75x charges 20 bps for changing exposure, but nothing for trading the shar
 - **The comparison survives, the profit does not.** The HMM's lead over unmanaged momentum stays significant at every cost level tested for it. The ratio never falls below
   1.5x, but only because the benchmark reaches zero first, so it should not be quoted after costs.
 - Against the trend and volatility rule, the HMM has no lead after costs, because it trades more.
+
+### The last test: commodity futures, with every cost included
+
+Because of those costs, one more test was planned where trading is cheap and shorting needs no borrowing. The unchanged version, still trained on US shares only,
+sized momentum across 27 commodity futures. Both sides pay 5 bps on every trade, including two trades for each switch of contract.
+
+| Cost per trade | HMM | Unmanaged | Difference, 95% interval |
+|---|---|---|---|
+| 0 | 0.66 | 0.53 | +0.02 to +0.24 |
+| **5 bps, set in advance** | **0.52** | **0.40** | **+0.01 to +0.23** |
+| 10 bps | 0.37 | 0.27 | -0.01 to +0.21 |
+| 20 bps | 0.09 | 0.00 | -0.03 to +0.19 |
+
+- The ratio is **1.30x, below the 1.5 mark**. The gain is only just significant: the stricter interval for a sixth test, -0.03 to +0.26, includes zero.
+- The HMM had the highest Sharpe of the seven rules tried, but its lead over trend plus volatility scaling (0.50) is 0.02 and not significant.
+- From 2010 both did worse, at 0.29 against 0.10.
+- Scaled to 10% volatility, the worst drawdown was 42% against 47%, so regimes did not remove large losses here.
 
 **Limits**
 
@@ -223,6 +243,8 @@ python scripts/momentum_checks.py
 python scripts/momentum_simple_rules.py
 python scripts/momentum_robustness.py
 python scripts/momentum_costs.py RAW_DIR   # needs the share files, see data/README.md
+python scripts/momentum_commodity_test.py FUTURES_DIR   # needs pysystemtrade's price files
+python scripts/momentum_commodity_periods.py
 python scripts/make_figures.py
 python scripts/verify_claims.py     # checks every number on this page
 ```
