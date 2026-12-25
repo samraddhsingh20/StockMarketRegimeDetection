@@ -30,7 +30,8 @@ states something else. CI runs it on every push.
 **Supported for momentum, not for timing the stock market.**
 
 - **Momentum sized by regime: 1.75x** the same factor unmanaged, on shares in six emerging markets,
-  1998 to 2026. The version, benchmark and pass marks were committed first, the test was run once,
+  1998 to 2026, before the cost of trading each share. At typical emerging-market costs neither side
+  makes money as tested. The version, benchmark and pass marks were committed first, the test was run once,
   and the difference is statistically significant. The benchmark is unmanaged momentum, not the
   stock market.
 - **SPY or T-bills by regime: 1.22x** buy and hold, not significant. None of the 11
@@ -119,6 +120,19 @@ states something else. CI runs it on every push.
 | Emerging markets: lowest ratio with one country left out | 1.56x | `momentum_checks.py`, after the test |
 | Emerging markets, trend and volatility rule: ratio | 1.70x | `momentum_simple_rules.py`, after the test |
 | Emerging markets: HMM minus that rule, 95% interval | -0.19 to +0.25 | `momentum_simple_rules.py`, after the test |
+| Emerging markets, six-month volatility rule: ratio | 1.31x | `momentum_simple_rules.py`, after the test |
+| Emerging markets, out in falling, volatile markets: ratio | 1.52x | `momentum_simple_rules.py`, after the test |
+| Emerging markets: 95% interval of the ratio | 1.30x to 4.96x | `momentum_robustness.py`, after the test |
+| Emerging markets: p-value corrected for all versions | p = 0.003 | `momentum_robustness.py`, after the test |
+| Cost per trade at which the HMM portfolio earns nothing | 22 bps per trade | `momentum_costs.py`, after the test |
+| The same with 5% borrowing | 14 bps | `momentum_costs.py`, after the test |
+| The same, trades spread over 21 days | 56 and 33 bps | `momentum_costs.py`, after the test |
+| Sharpe at 0 bps per trade and 0% borrowing | 1.15 | 0.63 | 1.11 | 0.57 | `momentum_costs.py`, after the test |
+| Sharpe at 10 bps per trade and 0% borrowing | 0.64 | 0.20 | 0.92 | 0.42 | `momentum_costs.py`, after the test |
+| Sharpe at 10 bps per trade and 2% borrowing | 0.46 | 0.04 | 0.73 | 0.25 | `momentum_costs.py`, after the test |
+| Sharpe at 20 bps per trade and 2% borrowing | -0.05 | -0.40 | 0.53 | 0.10 | `momentum_costs.py`, after the test |
+| Sharpe at 30 bps per trade and 5% borrowing | -0.83 | -1.08 | 0.06 | -0.30 | `momentum_costs.py`, after the test |
+| Sharpe at 50 bps per trade and 0% borrowing | -1.41 | -1.54 | 0.13 | -0.19 | `momentum_costs.py`, after the test |
 | Placebo slides of the exposures | 180 slides | `momentum_checks.py`, after the test |
 | Slides that did as well | never did as well | `momentum_checks.py`, after the test |
 | Momentum outside the US, 1991-2025: ratio | 1.497x | `momentum_test.py` |

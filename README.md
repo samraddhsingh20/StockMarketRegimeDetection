@@ -7,19 +7,23 @@ label uses only data available at that day's close.
 A second strategy uses regimes to size the **momentum factor**: buy past winners, short past losers, and hold less when the
 model expects a momentum crash.
 
-| Strategy, after costs | Data | Sharpe | Benchmark | Ratio | Difference, 95% interval |
+| Strategy | Data | Sharpe | Benchmark | Ratio | Difference, 95% interval |
 |---|---|---|---|---|---|
-| **Momentum by regime** | Shares in six emerging markets, 1998 to 2026, tested once | 1.11 | 0.63, same factor unmanaged | **1.75x** | +0.28 to +0.67 |
-| SPY or T-bills by regime | SPY, 2000 to September 2026 | 0.50 | 0.41, buy and hold | 1.22x | -0.26 to +0.43 |
+| **Momentum by regime**, before the cost of trading each share | Shares in six emerging markets, 1998 to 2026, tested once | 1.11 | 0.63, same factor unmanaged | **1.75x** | +0.28 to +0.67 |
+| SPY or T-bills by regime, after costs | SPY, 2000 to September 2026 | 0.50 | 0.41, buy and hold | 1.22x | -0.26 to +0.43 |
 
-The momentum gain is statistically significant. The SPY gain is not, although maximum drawdown fell from 55% to 17%.
+The momentum gain is statistically significant, but it is a research result: at typical emerging-market trading costs neither momentum
+portfolio makes money as tested ([details](#what-real-trading-costs-do)). The SPY gain is not significant, although maximum drawdown fell from 55% to 17%.
 
 ![Momentum by regime](reports/momentum_growth.png)
 
 ## Regimes and momentum crashes
 
 Momentum earns well for years and then loses badly when a falling, volatile market rebounds, as in 2009. Those are the conditions an HMM can
-recognise. Published papers (Barroso and Santa-Clara, 2015; Daniel and Moskowitz, 2016) make this case without an HMM.
+recognise. **The idea is not new.** [Barroso and Santa-Clara (2015)](https://ciencia.ucp.pt/en/publications/momentum-has-its-moments/) scaled momentum by its recent
+volatility and nearly doubled its Sharpe ratio. [Daniel and Moskowitz (2016)](https://www.nber.org/papers/w20439) sized it by forecast mean and variance and
+roughly doubled it. [Daniel, Jagannathan and Kim](https://www.nber.org/papers/w18169) predicted its crashes with a hidden Markov model. What is added here is
+a test, planned in advance, on countries the model never saw.
 
 Four HMMs learn regimes from US momentum since 1926. For each regime they record the average momentum return and variance two days later. Each
 day, filtered probabilities give a forecast, and exposure is forecast mean over forecast variance, between 0 and 1.5. The model never sees the test
@@ -37,6 +41,8 @@ countries. [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md) fixed each test and its pass mar
 
 **The last test in detail**
 
+- The 95% interval of the ratio itself is wide, 1.30x to 4.96x. 80% of bootstrap draws reach 1.5x.
+- The difference stays significant if its p-value is multiplied by 740, once for every version ever tried (p = 0.003).
 - The Sharpe difference is +0.48. Its 99% interval, stricter because this was the fifth test, is +0.21 to +0.75.
 - Simple volatility scaling got 1.33x. The HMM beat it by 0.27 (95% interval +0.12 to +0.43).
 - All six countries improved: India, Taiwan, Indonesia, Poland, Brazil and Saudi Arabia.
@@ -45,17 +51,43 @@ countries. [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md) fixed each test and its pass mar
   days late, and at least 1.56x with any one country left out.
 - Sliding the exposures to other dates never did as well, in 180 slides.
 
-**Is the HMM needed?** Not clearly. After the test, three more rules without an HMM were run with the same smoothing
+**Is the HMM needed?** Not clearly. After the test, five more rules without an HMM were run with the same smoothing
 ([reports/momentum_simple_rules.csv](reports/momentum_simple_rules.csv)). Holding momentum only when the market's 200-day trend is up, scaled by
 volatility, got **1.70x**. The HMM's lead over that rule is 0.03, with a 95% interval of -0.19 to +0.25. The rule had looked poor in development (0.76x), and
 got 1.04x in Europe, Japan and Asia Pacific, where the HMM got 1.497x. So the HMM was steadier across tests, but on these six countries a
 simple rule nearly matched it.
 
+Simple versions of two published rules got 1.31x (six-month volatility, after Barroso and Santa-Clara) and 1.52x (out of the market when it is falling and
+volatile, after Daniel and Moskowitz). The HMM's lead over the second is not significant.
+
+### What real trading costs do
+
+The 1.75x charges 20 bps for changing exposure, but nothing for trading the shares inside the factor or for borrowing the ones sold short.
+`scripts/momentum_costs.py` charges both sides for every trade. Sharpe ratios:
+
+| Cost per trade | Borrowing cost a year | HMM, re-formed daily as tested | Unmanaged | HMM, trades spread over 21 days | Unmanaged |
+|---|---|---|---|---|---|
+| 0 | 0 | 1.15 | 0.63 | 1.11 | 0.57 |
+| 10 bps | 0 | 0.64 | 0.20 | 0.92 | 0.42 |
+| 10 bps | 2% | 0.46 | 0.04 | 0.73 | 0.25 |
+| 20 bps | 2% | -0.05 | -0.40 | 0.53 | 0.10 |
+| 30 bps | 5% | -0.83 | -1.08 | 0.06 | -0.30 |
+| 50 bps | 0 | -1.41 | -1.54 | 0.13 | -0.19 |
+
+- **Where the profit ends.** As tested, the HMM portfolio earns nothing at 22 bps per trade, or 14 bps with 5% borrowing. With trades spread over 21 days,
+  those limits are 56 and 33 bps.
+- **Real costs are higher.** A [survey for July 2007 to June 2008](https://www.institutionalinvestor.com/article/2btfkd1a923af7kr3nmdc/home/the-cost-of-executing-trades-in-47-countries)
+  put average costs at 32 to 60 bps in five of the six countries (it has none for Saudi Arabia). At 50 bps, only the slower version stays above zero, and
+  only if borrowing is free.
+- **The comparison survives, the profit does not.** The HMM's lead over unmanaged momentum stays significant at every cost level tested for it. The ratio never falls below
+  1.5x, but only because the benchmark reaches zero first, so it should not be quoted after costs.
+- Against the trend and volatility rule, the HMM has no lead after costs, because it trades more.
+
 **Limits**
 
 - The benchmark is momentum without risk management, not the stock market.
-- Shorting was hard or forbidden in several of these countries, and the cost of trading inside the factor is left out for both sides. This tests the idea.
-  It is not a record of a fund anyone could have run.
+- Shorting was hard or forbidden in several of these countries. With real trading costs as well, this is a test of an idea and not a
+  strategy anyone could have run for profit.
 - Files for Taiwan, Indonesia and Saudi Arabia mostly hold companies that still existed at the end.
 - In the US from 1990 the first version got only 1.24x, and volatility scaling did better (1.51x).
 - In Europe, Japan and Asia Pacific the HMM's edge over volatility scaling was not significant.
@@ -189,6 +221,8 @@ python scripts/momentum_cross_test.py
 python scripts/momentum_emerging_test.py
 python scripts/momentum_checks.py
 python scripts/momentum_simple_rules.py
+python scripts/momentum_robustness.py
+python scripts/momentum_costs.py RAW_DIR   # needs the share files, see data/README.md
 python scripts/make_figures.py
 python scripts/verify_claims.py     # checks every number on this page
 ```

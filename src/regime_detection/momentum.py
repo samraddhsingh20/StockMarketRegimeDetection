@@ -161,11 +161,10 @@ def smooth(exposure: pd.Series, span: int = SMOOTH) -> pd.Series:
     return exposure.ewm(span=span).mean()
 
 
-def cross_momentum(returns: pd.DataFrame, eligible: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Long the top third by past return, short the bottom third, equal weights, re-formed daily.
+def cross_weights(returns: pd.DataFrame, eligible: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Weights set at each close: long the top third by past return, short the bottom third.
 
-    Weights use returns up to day t and earn from day t + 1. Like the French factors, no cost of
-    trading inside the factor is charged. `eligible` limits which columns may be ranked each day.
+    `eligible` limits which columns may be ranked each day. Weights are equal within each side.
     """
     wealth = (1 + returns.fillna(0)).cumprod().where(returns.notna().cumsum() > 0)
     past = wealth.shift(SKIP) / wealth.shift(FORMATION) - 1
@@ -175,7 +174,16 @@ def cross_momentum(returns: pd.DataFrame, eligible: pd.DataFrame | None = None) 
     third = (count // 3).clip(lower=1)
     long = rank.gt(count - third, axis=0).div(third, axis=0)
     short = rank.le(third, axis=0).div(third, axis=0)
-    weights = (long - short).where(count >= 9, axis=0)
+    return (long - short).where(count >= 9, axis=0)
+
+
+def cross_momentum(returns: pd.DataFrame, eligible: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Momentum factor and market returns.
+
+    Weights use returns up to day t and earn from day t + 1. Like the French factors, no cost of
+    trading inside the factor is charged.
+    """
+    weights = cross_weights(returns, eligible)
     factor = (weights.shift(1) * returns.fillna(0)).sum(axis=1, min_count=1)
     market = returns if eligible is None else returns.where(eligible.shift(1, fill_value=False))
     return pd.DataFrame({"momentum": factor, "market": market.mean(axis=1)}).dropna()
