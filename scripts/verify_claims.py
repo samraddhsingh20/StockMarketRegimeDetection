@@ -56,8 +56,8 @@ states something else. CI runs it on every push.
 - **Momentum sized by regime: 1.75x** the same factor unmanaged, on shares in six emerging markets,
   1998 to 2026, before the cost of trading each share. At typical emerging-market costs neither side
   makes money as tested. The version, benchmark and pass marks were committed first, the test was
-  run once, and the difference is statistically significant. The benchmark is unmanaged momentum, not the
-  stock market.
+  run once, and the difference is statistically significant. The benchmark is unmanaged momentum,
+  not the stock market.
 - **SPY or T-bills by regime: {ratio}** buy and hold, not significant. None of the {variants}
   settings run reached 1.5x over the full period. The first version's higher figure came from
   look-ahead bias.
