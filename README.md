@@ -100,7 +100,8 @@ sized momentum across 27 commodity futures. Both sides pay 5 bps on every trade,
 
 - The ratio is **1.30x, below the 1.5 mark**. The gain is only just significant: the stricter interval for a sixth test, -0.03 to +0.26, includes zero.
 - The HMM had the highest Sharpe of the seven rules tried, but its lead over trend plus volatility scaling (0.50) is 0.02 and not significant.
-- From 2010 both did worse, at 0.29 against 0.10.
+- From 2010 both did worse, at 0.29 against 0.10. The trend plus volatility rule got 0.40, so it was ahead of the HMM in recent years. These periods were
+  looked at after the test, so they are descriptive only.
 - Scaled to 10% volatility, the worst drawdown was 42% against 47%, so regimes did not remove large losses here.
 
 **Limits**

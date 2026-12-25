@@ -149,6 +149,7 @@ states something else. CI runs it on every push.
 | Commodity futures: stricter interval | -0.03 to +0.26 | `momentum_commodity_test.py`, 27 futures, 1975 to March 2024, run once |
 | Commodity futures: trend and volatility rule | scaling (0.50) is 0.02 | `momentum_commodity_test.py`, 27 futures, 1975 to March 2024, run once |
 | Commodity futures from 2010 | 0.29 against 0.10 | `momentum_commodity_periods.py` |
+| Commodity futures from 2010: trend and volatility rule | volatility rule got 0.40 | `momentum_commodity_periods.py` |
 | Commodity futures: worst drawdown | 42% against 47% | `momentum_commodity_periods.py` |
 | Versions compared in all studies | 740 | Rows of the version tables |
 
