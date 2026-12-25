@@ -134,3 +134,31 @@ idea and not of a strategy someone could have run. Trading inside the factor is 
   borrowing is charged. Published costs in these markets were 32 to 60 bps in 2007-2008. The 1.75x is therefore a result before trading costs.
 
 **Research stops here.** The version is fixed, and no further rounds were run after a clean pass.
+
+# Round 7: commodity futures, with every cost included
+
+Written and committed before any momentum return of these contracts was computed. Only coverage, dates, contract switches and the count of extreme moves were checked.
+This reopens the research after round 6 was closed, for one reason: the 1.75x of round 6 did not survive the cost of trading each share. It is the last round.
+
+**Question.** Does the same version still help where trading is cheap and shorting is free of borrowing cost?
+
+**Data.** 27 commodity futures from the price files of the open-source [pysystemtrade](https://github.com/robcarver17/pysystemtrade) project (commit bbf5cf823e16), 1970 to March 2024. Returns come from
+prices adjusted for the switch between contracts, divided by the price of the contract held. One contract per product, with at least 15 years of prices, unchanged on at most 10% of days.
+Nothing in this repository has used commodity momentum. Bonds were left out before the test: there are nine or more markets only from about 2001, and most move together.
+
+**Factor.** As before: long the third with the highest return from day -250 to day -21, short the lowest third. Each contract is scaled to the same volatility, as is usual for futures.
+Trades are spread over 21 days, as in the cheaper version of round 6. Weights and exposures decided at one close are traded at the next.
+
+**Model.** The version of rounds 5 and 6, unchanged, learning from US share momentum only.
+
+**Costs, both sides.** 5 bps of the value traded in every contract, on every trade, including rebalancing. A switch to the next contract counts as two trades. Also reported at 0, 10 and 20 bps.
+
+**Pass marks, at 5 bps.**
+
+- "1.5x" if the ratio to the same portfolio with constant exposure is at least 1.5, the benchmark's Sharpe is at least 0.2, and the 95% interval of the difference is above zero.
+- This is the sixth single-shot test, so a 99.2% interval is reported too.
+- Credited to the HMM only if it also beats market trend plus volatility scaling, the best simple rule of round 6, with a 95% interval above zero.
+
+**Expectation.** A pass is unlikely. The model learned from shares, whose momentum crashes when the whole market rebounds. Commodities share less of a common market, so their crashes may look different.
+
+**Whatever happens, this is reported and research stops.**
