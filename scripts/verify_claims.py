@@ -314,6 +314,8 @@ def main() -> int:
     claim("Commodity futures from 2010", "0.29 against 0.10",
           f"{spans.loc['2010-2024', 'hmm']:.2f} against {spans.loc['2010-2024', 'unmanaged']:.2f}",
           how)
+    claim("Commodity futures from 2010: trend and volatility rule", "volatility rule got 0.40",
+          f"volatility rule got {spans.loc['2010-2024', 'trend and volatility rule']:.2f}", how)
     falls = [-spans.loc["1975-2024", f"{k}_drawdown_at_10pct_vol"] for k in ("hmm", "unmanaged")]
     claim("Commodity futures: worst drawdown", "42% against 47%",
           f"{falls[0]:.0%} against {falls[1]:.0%}", how)
