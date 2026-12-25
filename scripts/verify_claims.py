@@ -58,6 +58,8 @@ states something else. CI runs it on every push.
   makes money as tested. The version, benchmark and pass marks were committed first, the test was
   run once, and the difference is statistically significant. The benchmark is unmanaged momentum,
   not the stock market.
+- **The same version on 27 commodity futures, after all costs: 1.30x**, 1975 to March 2024, planned
+  first and run once. Below 1.5, and only just significant.
 - **SPY or T-bills by regime: {ratio}** buy and hold, not significant. None of the {variants}
   settings run reached 1.5x over the full period. The first version's higher figure came from
   look-ahead bias.
@@ -288,6 +290,33 @@ def main() -> int:
     cross = pd.read_csv(R / "momentum_cross_test.csv", index_col=0).iloc[:, 0]
     claim("Index and currency momentum: Sharpe difference", "+0.19",
           f"{float(cross['HMM vs unmanaged: gap']):+.2f}", "`momentum_cross_test.py`")
+    how = "`momentum_commodity_test.py`, 27 futures, 1975 to March 2024, run once"
+    farm = pd.read_csv(R / "momentum_commodity_test.csv").set_index(["cost_bps", "strategy"])
+    hold, trend = "Unmanaged momentum", "market trend + volatility scaling"
+    stated = {0.0: "0.66 | 0.53 | +0.02 to +0.24", 5.0: "**0.52** | **0.40** | **+0.01 to +0.23**",
+              10.0: "0.37 | 0.27 | -0.01 to +0.21", 20.0: "0.09 | 0.00 | -0.03 to +0.19"}
+    for bps, said in stated.items():
+        pair = farm.loc[bps]
+        low, high = (pair.loc[hold, f"hmm_minus_gap_{k}"] for k in ("low", "high"))
+        cells = (f"{pair.loc['HMM', 'sharpe']:.2f}", f"{pair.loc[hold, 'sharpe']:.2f}",
+                 f"{low:+.2f} to {high:+.2f}")
+        got = " | ".join(f"**{c}**" if bps == 5 else c for c in cells)
+        claim(f"Commodity futures at {bps:.0f} bps per trade", said, got, how)
+    main_row, strict = farm.loc[(5.0, "HMM")], farm.loc[(5.0, hold)]
+    claim("Commodity futures: ratio after costs", "1.30x", f"{main_row['ratio']:.2f}x", how)
+    claim("Commodity futures: stricter interval", "-0.03 to +0.26",
+          " to ".join(f"{strict[f'hmm_minus_strict_gap_{k}']:+.2f}" for k in ("low", "high")), how)
+    claim("Commodity futures: trend and volatility rule", "scaling (0.50) is 0.02",
+          f"scaling ({farm.loc[(5.0, trend), 'sharpe']:.2f}) is "
+          f"{farm.loc[(5.0, trend), 'hmm_minus_gap']:.2f}", how)
+    spans = pd.read_csv(R / "momentum_commodity_periods.csv", index_col=0)
+    how = "`momentum_commodity_periods.py`"
+    claim("Commodity futures from 2010", "0.29 against 0.10",
+          f"{spans.loc['2010-2024', 'hmm']:.2f} against {spans.loc['2010-2024', 'unmanaged']:.2f}",
+          how)
+    falls = [-spans.loc["1975-2024", f"{k}_drawdown_at_10pct_vol"] for k in ("hmm", "unmanaged")]
+    claim("Commodity futures: worst drawdown", "42% against 47%",
+          f"{falls[0]:.0%} against {falls[1]:.0%}", how)
     developed = sum(
         len(pd.read_csv(R / f"{f}.csv"))
         for f in ("sensitivity", "research_versions", "transfer_versions", "momentum_versions",

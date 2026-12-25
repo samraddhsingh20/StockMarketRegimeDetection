@@ -34,6 +34,8 @@ states something else. CI runs it on every push.
   makes money as tested. The version, benchmark and pass marks were committed first, the test was
   run once, and the difference is statistically significant. The benchmark is unmanaged momentum,
   not the stock market.
+- **The same version on 27 commodity futures, after all costs: 1.30x**, 1975 to March 2024, planned
+  first and run once. Below 1.5, and only just significant.
 - **SPY or T-bills by regime: 1.22x** buy and hold, not significant. None of the 11
   settings run reached 1.5x over the full period. The first version's higher figure came from
   look-ahead bias.
@@ -139,6 +141,15 @@ states something else. CI runs it on every push.
 | US momentum from 1990: ratio | 1.24x | `momentum_test.py` |
 | US momentum from 1990: volatility scaling | 1.51x | `momentum_test.py` |
 | Index and currency momentum: Sharpe difference | +0.19 | `momentum_cross_test.py` |
+| Commodity futures at 0 bps per trade | 0.66 | 0.53 | +0.02 to +0.24 | `momentum_commodity_test.py`, 27 futures, 1975 to March 2024, run once |
+| Commodity futures at 5 bps per trade | **0.52** | **0.40** | **+0.01 to +0.23** | `momentum_commodity_test.py`, 27 futures, 1975 to March 2024, run once |
+| Commodity futures at 10 bps per trade | 0.37 | 0.27 | -0.01 to +0.21 | `momentum_commodity_test.py`, 27 futures, 1975 to March 2024, run once |
+| Commodity futures at 20 bps per trade | 0.09 | 0.00 | -0.03 to +0.19 | `momentum_commodity_test.py`, 27 futures, 1975 to March 2024, run once |
+| Commodity futures: ratio after costs | 1.30x | `momentum_commodity_test.py`, 27 futures, 1975 to March 2024, run once |
+| Commodity futures: stricter interval | -0.03 to +0.26 | `momentum_commodity_test.py`, 27 futures, 1975 to March 2024, run once |
+| Commodity futures: trend and volatility rule | scaling (0.50) is 0.02 | `momentum_commodity_test.py`, 27 futures, 1975 to March 2024, run once |
+| Commodity futures from 2010 | 0.29 against 0.10 | `momentum_commodity_periods.py` |
+| Commodity futures: worst drawdown | 42% against 47% | `momentum_commodity_periods.py` |
 | Versions compared in all studies | 740 | Rows of the version tables |
 
 Every setting that was run, with its ratio in all three periods, is in
