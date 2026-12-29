@@ -63,6 +63,24 @@ were then [committed](MOMENTUM_PLAN.md) before any strategy return after 1999 wa
 - 68 markets in whole contracts need a large account. Rounding to whole contracts, margin and market impact are not modelled.
 - The list of markets comes from one trader's files today, so delisted markets may be missing.
 
+## Hedged funding income (round 9)
+
+**The trade.** Buyers of crypto perpetual futures often pay sellers a "funding" fee. Buying the coin and shorting the same amount of its perpetual earns the fee with almost no price risk.
+The fee is high in some spells and below the return on cash in others. A two-state HMM on market-wide funding decides when to be in, and each coin's own two-week average decides what to hold.
+
+**Tested once, January 2024 to September 2026, after costs and above cash.** The rule and pass marks were committed first, in [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md).
+
+| | Sharpe | Sharpe at double cost | Yearly return above cash |
+|---|---|---|---|
+| **Regimes + coin funding** | **2.45** | 0.54 | 1.2% |
+| Same rule without the HMM | 0.58 | -0.53 | 0.6% |
+| Hedged position held all the time | -5.50 | -7.05 | -5.8% |
+
+- **It passes the target of 1.5, but on thin evidence.** The 95% interval is -0.76 to 4.83, which includes zero.
+- **One spell made the profit.** It held positions on 12% of days. Without its best 60 days in a row it made nothing, and it has held nothing since January 2025.
+- **The HMM's lead is large but not proven:** +1.86, interval -0.45 to +3.15. It helped by staying out when funding no longer paid.
+- **The Sharpe is not comparable with the futures strategy's 1.05.** The real risk here is an exchange failing or freezing, and that is not in the prices.
+
 # Earlier strategies
 
 The strategies below came first and are kept as they were. The repository before the futures strategy is at commit [b161ae1](https://github.com/samraddhsingh20/StockMarketRegimeDetection/tree/b161ae1).

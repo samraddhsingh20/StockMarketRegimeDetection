@@ -1,0 +1,5 @@
+against,gap,strategy_low_95,strategy_high_95,gap_low_95,gap_high_95,strategy_low_strict,strategy_high_strict,gap_low_strict,gap_high_strict
+Always on,7.95,-0.758,4.826,5.396,11.911,-1.415,5.771,4.152,13.9
+"Coin funding, no HMM",1.864,-0.758,4.826,-0.445,3.147,-1.415,5.771,-0.959,3.702
+"Market switch, no coin rule",-0.041,-0.758,4.826,-0.499,0.206,-1.415,5.771,-0.733,0.284
+Bitcoin,1.781,-0.758,4.826,-1.133,3.932,-1.415,5.771,-1.858,4.737

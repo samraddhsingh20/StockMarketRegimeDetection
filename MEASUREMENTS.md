@@ -180,6 +180,13 @@ states something else. CI runs it on every push.
 | Futures, losing years | 4 of 24 full years | `futures_checks.py`, after the test |
 | Futures, worst S&P 500 quarters | 8 of the S&P 500's 10 | `futures_checks.py`, after the test |
 | Futures, correlation with the S&P 500 | S&P 500 is -0.12 | `futures_checks.py`, after the test |
+| Funding, Regimes + coin funding | **2.45** | 0.54 | 1.2% | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
+| Funding, Coin funding, no HMM | 0.58 | -0.53 | 0.6% | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
+| Funding, Always on | -5.50 | -7.05 | -5.8% | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
+| Funding, days with a position | 12% of days | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
+| Funding, 95% interval | -0.76 to 4.83 | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
+| Funding, lead over the rule without the HMM | +1.86, interval -0.45 to +3.15 | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
+| Funding, without its best 60 days | made nothing | `funding_checks.py` |
 | Futures versions compared | 62 versions | `futures_develop.py` |
 | Versions compared before the futures study | 740 | Rows of the version tables |
 | Versions compared in all studies | 802 | Rows of the version tables |

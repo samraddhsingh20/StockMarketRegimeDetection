@@ -235,3 +235,64 @@ Sharpe after costs, 2000 to 28 March 2024: **1.05** for regimes plus carry, 0.82
 | The HMM is credited | +0.10 over trend plus carry, interval -0.10 to +0.31 | No |
 
 The version is not changed after seeing this. Checks made afterwards are in `reports/futures_checks.csv`.
+
+# Round 9: hedged funding income on crypto perpetual futures
+
+Written and committed before anything after 2023 was read.
+
+**Why.** After costs, the best result so far is a Sharpe of 1.05. Trend and carry on futures do not reach 1.5. This round tries another source of return, with a target of **1.5 after costs**.
+
+**The trade.** A perpetual future has no expiry. Its buyers and sellers pay each other a "funding" fee that keeps it near the coin's price. Buying the coin and shorting the same amount of its perpetual earns
+the fee with almost no price risk. The fee is high in some spells and below the return on cash in others.
+
+**Data.** Daily perpetual futures including contracts that have ended, and hourly coin prices, both from public datasets (revisions in `scripts/build_funding.py`). Development used November 2020 to December 2023.
+
+**Versions tried.** About 185 in development, so about 985 in this repository in total. They include price trend, momentum, reversal and volume signals on the same futures, which reached 0.6 to 1.3 at best and were dropped.
+A fault was found on the way: on 20 April 2021 the exchange was closed at midnight, coin prices were missing, and the first simulator booked the futures leg without its hedge. It was fixed, and every rule kept or used as a comparison was rerun.
+
+**The rule, fixed.** `spell_strategy` in `src/regime_detection/funding.py`.
+
+- Universe: the 30 most traded coins over the past month, by the smaller of coin and futures volume.
+- Regimes: a two-state Gaussian HMM on the average funding of those coins above the cost of capital. Refitted every three months on earlier days only. Its transition matrix gives the income expected over the next 20 days.
+- Market switch: on when that expected income repays the cost of getting in and out, off when it falls below zero.
+- Coins: held while their own 14-day average funding is above the cost of capital, entered when it also repays the two trades.
+- Equal sizes, at most 10% of capital in a coin. Decided at one midnight UTC, traded at the next.
+
+**Costs.** 20 basis points for each trade of the pair (fees 15, spread and slippage 5). The Treasury bill rate is charged on all the money tied up: the coin in full plus a third as margin. Profit is measured above cash.
+Also reported at double cost and one day later. A coin with no price for four days is closed at a 1% loss.
+
+**Test, once.** 1 January 2024 to 30 September 2026, where the coin prices end.
+
+**Pass marks**
+
+1. Sharpe after costs of at least 1.5.
+2. Its 95% interval is above zero. A 99.4% interval is reported too, because this is the eighth single-shot test.
+3. Beats holding the same hedged position all the time, with a 95% interval above zero.
+4. The HMM is credited only if the rule beats the same coin rule without the market switch, with a 95% interval above zero.
+
+**Known limits, stated in advance**
+
+- It is not a blind choice. It is public knowledge that funding was high in early and late 2024.
+- A Sharpe ratio flatters this trade. Daily moves are small, but the real risk is rare and large: an exchange that fails, a frozen withdrawal, a forced close. None of these is in the prices, so the Sharpe is not comparable with 1.05 on regulated futures.
+- The return in development came mostly from 2021. Funding fell as more money did this trade, so returns above cash may be small even if the Sharpe is high.
+- Some large coins are missing from the coin price dataset.
+
+**Expectation.** Positive, with a lower Sharpe than in development. The market switch barely changed the coin rule in development (4.25 against 4.28, and 2.4 against 2.3 at double cost), so mark 4 will probably be missed.
+
+**Whatever happens, it is reported.**
+
+## Outcome of round 9 (added after it)
+
+Sharpe after costs and above cash, January 2024 to September 2026: **2.45** for regimes plus coin funding, 0.58 for the same rule without the HMM, -5.50 for holding the hedged position all the time.
+
+| Pass mark | Result | Met? |
+|---|---|---|
+| Sharpe of at least 1.5 | 2.45 | **Yes** |
+| 95% interval above zero | -0.76 to 4.83. The 99.4% interval is -1.42 to 5.77 | No |
+| Beats always on | +7.95, interval +5.40 to +11.91 | **Yes** |
+| The HMM is credited | +1.86, interval -0.45 to +3.15 | No |
+
+**The evidence is thin.** The rule held positions on 12% of days and made 3.4% above cash in total. Without its best 60 days in a row, in early 2024, it made nothing. It has held nothing since January 2025.
+At 30 basis points a trade the Sharpe is 1.39, and at double cost 0.54.
+
+The first run printed empty intervals, because some resamples hold only idle days and their Sharpe is undefined. They now count as zero. Nothing else changed. A separate implementation from the raw files gave 2.447 as well.

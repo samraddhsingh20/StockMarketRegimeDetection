@@ -9,7 +9,9 @@ from .data import TRADING_DAYS
 
 
 def _sharpe_columns(x: np.ndarray) -> np.ndarray:
-    return x.mean(axis=0) / x.std(axis=0, ddof=1) * np.sqrt(TRADING_DAYS)
+    sd = x.std(axis=0, ddof=1)
+    # A series that never moves was in cash throughout, so it earned nothing above cash: zero.
+    return np.where(sd > 0, x.mean(axis=0) / np.where(sd > 0, sd, 1.0), 0.0) * np.sqrt(TRADING_DAYS)
 
 
 def stationary_bootstrap_indices(
