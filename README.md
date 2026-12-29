@@ -58,6 +58,7 @@ were then [committed](MOMENTUM_PLAN.md) before any strategy return after 1999 wa
 - **The ideas are not new.** [Trend following](https://ideas.repec.org/a/eee/jfinec/v104y2012i2p228-250.html) and [carry](https://www.nber.org/papers/w19325) are published, and were known to have worked over much of this period.
   So the choice of ideas was not blind, even though the rule was fixed before the test.
 - It has been weaker lately: 0.54 since 2020, below the simple trend rule. Carry lost money in those years.
+- **The lead over the S&P 500 comes from 2000 to 2009.** Since January 2010 they are level, 0.77 against 0.76.
 - The stricter interval for a seventh test includes zero for both leads: -0.12 to +1.53 against the S&P 500, -0.11 to +0.59 against trend.
 - 68 markets in whole contracts need a large account. Rounding to whole contracts, margin and market impact are not modelled.
 - The list of markets comes from one trader's files today, so delisted markets may be missing.
