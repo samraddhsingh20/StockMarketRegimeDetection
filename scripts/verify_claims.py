@@ -421,6 +421,39 @@ def main() -> int:
           f"the 2.45 is {blocks.mean() / blocks.std() * (365 / 28) ** 0.5:.2f}",
           "`funding_test_daily.csv`, 28-day blocks counted back from the last day")
     how = "`funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once"
+    look = pd.read_csv(R / "ml_second_look.csv").set_index(["rule", "case"])
+    test = pd.read_csv(R / "ml_test.csv").set_index(["rule", "case"])
+    trees, how_ml = "Boosted trees", "`ml_second.py`, January 2024 to December 2026, a second look"
+    for table, key, said in (
+        (look, (trees, "headline"), "**1.92** | 1.79 | 25.8% | 15% |"),
+        (look, (trees, "costs of 6, 8 and 10"), "2.55 | 2.27 | 37.4% | 12% |"),
+        (look, (trees, "double cost"), "1.33 | 1.18 | 13.5% | 14% |"),
+        (look, ("Linear model", "headline"), "-0.05 | -0.07 | -0.2% | 6% |"),
+        (test, (trees, "headline"), "0.39 | 0.37 | 5.3% | 24% |"),
+    ):
+        row = table.loc[key]
+        head = f"{row['sharpe']:.2f}"
+        head = f"**{head}**" if said.startswith("**") else head
+        got = f"{head} | {row['sharpe_28_day']:.2f} | {row['return_pct']:.1f}% | "
+        got += f"{-row['worst_fall_pct']:.0f}% |"
+        source = how_ml if table is look else "`ml_test.py`, the one clean test"
+        claim(f"Machine learning, {key[0]}, {key[1]}", said, got, source)
+    years = [f"{look.loc[(trees, y), 'sharpe']:.2f}" for y in ("2024", "2025", "2026")]
+    claim("Machine learning, each year", "1.59, 2.48 and 1.83",
+          f"{years[0]}, {years[1]} and {years[2]}", how_ml)
+    row = pd.read_csv(R / "ml_second_look_intervals.csv").set_index("against").loc["Linear model"]
+    claim("Machine learning, interval", "95% interval is 0.75 to 3.18",
+          f"95% interval is {row['strategy_low']:.2f} to {row['strategy_high']:.2f}", how_ml)
+    claim("Machine learning, lead over the linear model", "+0.72 to +3.14",
+          f"{row['gap_low']:+.2f} to {row['gap_high']:+.2f}", how_ml)
+    fee, months = (look.loc[(trees, c)] for c in ("without the optimiser", "headline"))
+    claim("Machine learning, without the optimiser", "the same forecasts have 0.75",
+          f"the same forecasts have {fee['sharpe']:.2f}", how_ml)
+    claim("Machine learning, months with a profit", "72% of months",
+          f"{months['positive_months_pct']:.0f}% of months", how_ml)
+    late = look.loc[(trees, "four hours later"), "sharpe"]
+    claim("Machine learning, four hours late", "1.32 when four hours late",
+          f"{late:.2f} when four hours late", how_ml)
     invested = fund.loc[("Regimes + coin funding", "headline"), "days_invested_pct"]
     claim("Funding, days with a position", "12% of days", f"{invested:.0f}% of days", how)
     gap = pd.read_csv(R / "funding_test_gaps.csv").set_index("against")
@@ -485,6 +518,7 @@ def main() -> int:
           "Rows of the version tables")
 
     readme = (ROOT / "README.md").read_text() + (ROOT / "CRYPTO.md").read_text()
+    readme += (ROOT / "CRYPTO_ML.md").read_text()
     bad = [
         f"{name}: stated {said}, measured {got}"
         for name, said, got, _ in rows

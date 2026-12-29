@@ -67,3 +67,19 @@ Written on 29 December 2026, after the first test and before this version was ru
 **Development, July 2021 to December 2023:** Sharpe 4.28 and 3.21 from 28-day profits, 50% a year, worst fall 6%. By year 8.0, 3.3 and 2.6. At double cost 1.71, four hours later 3.08. The linear model with the same optimiser had 0.96. Fourteen settings of the optimiser were tried. The nine at the same costs with a risk aversion of 20 to 120 and a penalty of 3 to 5 had 3.8 to 5.0, and the middle was taken, not the best.
 
 **What would count as good on 2024 to 2026:** a Sharpe above 2 from daily and from 28-day profits, a 95% interval above zero, and a lead over the linear model with an interval above zero.
+
+## Outcome of the second version (added after it)
+
+January 2024 to 25 December 2026, after strict costs: Sharpe **1.92** from daily profits and 1.79 from 28-day profits. 25.8% a year, worst fall 15%.
+
+| Mark | Result | Met? |
+|---|---|---|
+| Sharpe above 2, daily and 28-day | 1.92 and 1.79 | No, just short |
+| 95% interval above zero | 0.75 to 3.18 | **Yes** |
+| Beats the linear model | +1.97, interval +0.72 to +3.14 | **Yes** |
+
+By year 1.59, 2.48 and 1.83. At costs of 6, 8 and 10 basis points 2.55, at double cost 1.33, four hours later 1.32. The same forecasts without the optimiser had 0.75.
+
+A second implementation agrees at 1.90. It took positions from a general convex solver and kept its own accounts from the raw bars. Twelve features recomputed with plain loops on 150 random rows matched.
+
+No setting was changed after this run.

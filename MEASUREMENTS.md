@@ -186,6 +186,17 @@ states something else. CI runs it on every push.
 | Funding gaps, HMM and average | 1.40 | 0.56 | 1.2% | `gaps_test.py`, Binance against Hyperliquid, January 2024 to July 2026, run once |
 | Funding gaps, Average, no HMM | 2.16 | 0.85 | 1.9% | `gaps_test.py`, Binance against Hyperliquid, January 2024 to July 2026, run once |
 | Funding, Sharpe from 28-day profits | the 2.45 is 0.74 | `funding_test_daily.csv`, 28-day blocks counted back from the last day |
+| Machine learning, Boosted trees, headline | **1.92** | 1.79 | 25.8% | 15% | | `ml_second.py`, January 2024 to December 2026, a second look |
+| Machine learning, Boosted trees, costs of 6, 8 and 10 | 2.55 | 2.27 | 37.4% | 12% | | `ml_second.py`, January 2024 to December 2026, a second look |
+| Machine learning, Boosted trees, double cost | 1.33 | 1.18 | 13.5% | 14% | | `ml_second.py`, January 2024 to December 2026, a second look |
+| Machine learning, Linear model, headline | -0.05 | -0.07 | -0.2% | 6% | | `ml_second.py`, January 2024 to December 2026, a second look |
+| Machine learning, Boosted trees, headline | 0.39 | 0.37 | 5.3% | 24% | | `ml_test.py`, the one clean test |
+| Machine learning, each year | 1.59, 2.48 and 1.83 | `ml_second.py`, January 2024 to December 2026, a second look |
+| Machine learning, interval | 95% interval is 0.75 to 3.18 | `ml_second.py`, January 2024 to December 2026, a second look |
+| Machine learning, lead over the linear model | +0.72 to +3.14 | `ml_second.py`, January 2024 to December 2026, a second look |
+| Machine learning, without the optimiser | the same forecasts have 0.75 | `ml_second.py`, January 2024 to December 2026, a second look |
+| Machine learning, months with a profit | 72% of months | `ml_second.py`, January 2024 to December 2026, a second look |
+| Machine learning, four hours late | 1.32 when four hours late | `ml_second.py`, January 2024 to December 2026, a second look |
 | Funding, days with a position | 12% of days | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
 | Funding, 95% interval | -0.76 to 4.83 | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
 | Funding, lead over the rule without the HMM | +1.86, interval -0.45 to +3.15 | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
