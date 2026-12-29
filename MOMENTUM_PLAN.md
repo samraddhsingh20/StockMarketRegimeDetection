@@ -377,3 +377,43 @@ Its daily profits have a correlation of 0.33 with the top 30 coins. Relative str
 **What goes into paper trading.** Two books on live prices: `simple`, with no HMM, and `regime`, with both HMMs. The second failed, and runs so that the comparison goes on with prices nobody has seen. No rule changes from here.
 
 **What would count as success.** After one year of paper trading, the simple book is judged on its Sharpe after real order-book costs. One year is short: even a true Sharpe of 1.0 has about a one in six chance of a losing year.
+
+# Round 12: funding gaps between two exchanges, forecast by an HMM
+
+Written on 29 December 2026, before any 2024 to 2026 gap between these exchanges was opened.
+
+**The goal.** A crypto strategy whose trades come from an HMM fitted by Baum-Welch, with a Sharpe above 2 after costs.
+
+**The trade.** The same perpetual future trades on Binance and Hyperliquid with different funding fees. Short the exchange that pays the higher fee and buy the other. The coin's price cancels and the difference between the two fees is earned. `src/regime_detection/gaps.py`.
+
+**The rule**
+
+- A 7-state HMM, fitted by Baum-Welch on all coins together, reads the 3-day average gap. States are mirrored around zero. Its transition matrix gives the average gap expected over the next 14 days.
+- A moving average with a 5-day half-life, times the share of it that lasted in past data, is the forecast without an HMM.
+- The strategy trades on the average of the two forecasts. It enters when that income repays both trades within 14 days and beats cash on the money tied up. It leaves when the forecast changes sign.
+- Coins with over $10 million of daily Binance volume and 20 days of prices on both exchanges. At most 10% of capital in a coin per leg, 100% in total per leg.
+- Decided at one midnight UTC, traded at the next. Both parts are refitted at the end of December 2023 and then every three months, on earlier days only.
+
+**Costs.** For both legs of one trade: 20 basis points when Binance volume is over $500 million a day, 30 over $50 million, 45 below. Getting in and out costs twice that. The T-bill rate is charged on capital equal to one leg. A coin that stops trading is closed at a 1% loss.
+
+**Prices.** Hyperliquid's traded prices are public only from May 2025. Before that its price is rebuilt from the coin price and the premium it published each hour. This hides part of the noise of trading there.
+
+**Development, 15 July to 31 December 2023** (not a result): Sharpe 15.8 from daily profits and 4.8 from 28-day profits, 19% a year. Without the HMM 14.3 and 4.4. With the HMM alone 14.8 and 5.7. Between Binance and Bybit in 2021 to 2023 the same rule had 2.18, against 2.15 without the HMM, nearly all of it earned in 2021. A daily Sharpe flatters this trade, because one day's funding is much like the next day's.
+
+**Tried on the way, all on data to 2023:** about 210 backtests and 90 event averages: HMMs on coin moves at 4, 8 and 24 hours, HMMs with several inputs, fading sharp moves, and funding gaps on two exchange pairs. With earlier rounds that is about 1,430 versions.
+
+**Test, once.** 1 January 2024 to 30 July 2026, the end of the public Hyperliquid data.
+
+**Pass marks**
+
+1. Sharpe after costs above 2, from daily profits and also from 28-day profits.
+2. The Sharpe's 95% interval is above zero. A 99.55% interval is reported too, because this is the eleventh single-shot test. Blocks of 60 days.
+3. The HMM is credited only if the rule beats the same rule without it, with a 95% interval above zero for the difference. If it is ahead but the interval includes zero, that is said.
+
+**Also reported:** the HMM alone, double cost, one day later, each year, only the months with traded Hyperliquid prices, and only coins with at least $1 million of daily volume on Hyperliquid in those months.
+
+**Known limits, stated in advance.** The Sharpe does not contain the risk of an exchange failing, freezing withdrawals or closing one leg by force, as Hyperliquid did to many winning shorts on 10 October 2025. The money is split between two exchanges, so a large move needs cash sent from one to the other. Gaps draw competitors and may have shrunk. Coins that no longer trade are included when the sources have them.
+
+**Expectation.** Less than in 2023. The HMM's own part is likely to be small and may not be significant.
+
+**Whatever happens, it is reported.**
