@@ -417,3 +417,21 @@ Written on 29 December 2026, before any 2024 to 2026 gap between these exchanges
 **Expectation.** Less than in 2023. The HMM's own part is likely to be small and may not be significant.
 
 **Whatever happens, it is reported.**
+
+## Outcome of round 12 (added after it)
+
+Sharpe after costs and above cash, January 2024 to July 2026: **1.40** from daily profits and **0.56** from 28-day profits. The same rule without the HMM had 2.16 and 0.85. The HMM alone had -0.81.
+
+| Pass mark | Result | Met? |
+|---|---|---|
+| Sharpe above 2, daily and 28-day | 1.40 and 0.56 | No |
+| 95% interval above zero | -1.89 to 4.65. The 99.55% interval is -2.82 to 5.94 | No |
+| The HMM is credited | -0.76, interval -1.57 to 0.00 | No, it cost money |
+
+**Why it failed.** The gaps closed. Among coins with over $10 million of daily volume, the median gap was 7.0 basis points a day in 2023 and 1.8 from 2024 on. The profit all came in 2024 (Sharpe 6.10). 2025 lost (-2.53) and so did 2026 (-2.61). The HMM learned its levels while gaps were wide, so it expected gaps to last longer than they then did, and it paid for more trades.
+
+At double cost the Sharpe is -2.85. One day later it is 1.04.
+
+**What this says about round 9.** Funding income is smooth from day to day, so a daily Sharpe flatters it. Measured from 28-day profits, the 2.45 of round 9 is 0.74.
+
+The first run stopped on a date-selection error before it printed anything. A separate implementation, with its own Baum-Welch and its own accounts, gave 1.43 for the rule and 2.16 without the HMM.

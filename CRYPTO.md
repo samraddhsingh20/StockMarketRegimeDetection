@@ -18,7 +18,7 @@ After fees, spreads, slippage and funding.
 - **The regime model failed.** It was the planned entry, it missed its mark of 1.5, and it did worse than leaving it out: -0.85, 95% interval -1.60 to -0.11.
 - **The 1.50 was a comparison in that test, not the entry.** Choosing it is hindsight, and its own 95% interval, -0.13 to 3.14, includes zero.
 - **On 50 other coins the simple rule made less:** Sharpe 0.49, interval -0.83 to 1.68. That is weak support, not proof.
-- About 1,127 versions have been compared in this repository. Every plan was committed before its test, in [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md).
+- About 1,430 versions have been compared in this repository. Every plan was committed before its test, in [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md).
 
 ## Research
 

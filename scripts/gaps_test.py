@@ -34,7 +34,7 @@ if __name__ == "__main__":
             "2025-07-01":END
         ]
         for year in ("2024", "2025", "2026"):
-            runs[rule, year] = runs[rule, "headline"][year]
+            runs[rule, year] = runs[rule, "headline"].loc[year]
         runs[rule, "traded prices only"] = runs[rule, "headline"][TRADED:]
     table = pd.DataFrame({"rule": r, "case": c} | describe(b) for (r, c), b in runs.items())
     boot, rows = load_config()["inference"], []

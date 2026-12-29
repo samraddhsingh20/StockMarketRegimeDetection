@@ -88,6 +88,18 @@ The fee is high in some spells and below the return on cash in others. A two-sta
 - **One spell made the profit.** It held positions on 12% of days. Without its best 60 days in a row it made nothing, and it has held nothing since January 2025.
 - **The HMM's lead is large but not proven:** +1.86, interval -0.45 to +3.15. It helped by staying out when funding no longer paid.
 - **The Sharpe is not comparable with the futures strategy's 1.05.** The real risk here is an exchange failing or freezing, and that is not in the prices.
+- **A daily Sharpe flatters this trade.** Funding income is smooth from one day to the next. From 28-day profits the 2.45 is 0.74.
+
+## Funding gaps between two exchanges (round 12)
+
+The aim was a crypto strategy driven by an HMM with a Sharpe above 2 after costs. It short sells a coin on whichever of Binance and Hyperliquid pays the higher funding fee and buys it on the other. An HMM fitted by Baum-Welch forecasts how long each gap lasts. It failed its single test, January 2024 to July 2026.
+
+| Rule | Sharpe, daily profits | Sharpe, 28-day profits | Return above cash, a year |
+|---|---|---|---|
+| HMM and average | 1.40 | 0.56 | 1.2% |
+| Same rule, no HMM | 2.16 | 0.85 | 1.9% |
+
+Gaps between the exchanges shrank after 2023. All of the profit came in 2024, and 2025 and 2026 lost money. Plan, marks and outcome are in [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md).
 
 # Earlier strategies
 

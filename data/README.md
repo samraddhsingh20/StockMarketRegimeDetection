@@ -79,3 +79,5 @@ Round 8 reads 68 futures markets from the same files and commit, listed in `scri
 
 Round 9 reads two public Hugging Face datasets at the revisions given in `scripts/build_funding.py`: daily perpetual futures from `takashi-doyle/binance-futures-daily-every-coin` (CC-BY-4.0)
 and hourly coin prices from `attendantelectro/binance-spot-hourly-265` (CDLA-Sharing-1.0). The prices are not copied here. Its daily results are in `reports/funding_test_daily.csv`.
+
+Round 12 adds `ironflow/hyperliquid-funding` and `ironflow/hyperliquid-candles-1h` (both CC-BY-NC-4.0) at the revisions given in `scripts/build_gaps.py`. The prices are not copied here. Its daily results are in `reports/gaps_test_daily.csv`.

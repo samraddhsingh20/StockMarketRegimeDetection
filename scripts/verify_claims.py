@@ -406,6 +406,21 @@ def main() -> int:
         main = f"**{main}**" if name.startswith("Regimes") else main
         claim(f"Funding, {name}", said,
               f"{main} | {double['sharpe']:.2f} | {head['return_pct']:.1f}%", how)
+    gaps = pd.read_csv(R / "gaps_test.csv").set_index(["rule", "case"])
+    how = "`gaps_test.py`, Binance against Hyperliquid, January 2024 to July 2026, run once"
+    for name, said in {
+        "HMM and average": "1.40 | 0.56 | 1.2%",
+        "Average, no HMM": "2.16 | 0.85 | 1.9%",
+    }.items():
+        row = gaps.loc[(name, "headline")]
+        got = f"{row['sharpe']:.2f} | {row['sharpe_28_day']:.2f} | {row['return_pct']:.1f}%"
+        claim(f"Funding gaps, {name}", said, got, how)
+    daily = pd.read_csv(R / "funding_test_daily.csv")["Regimes + coin funding"].to_numpy()
+    blocks = daily[len(daily) % 28 :].reshape(-1, 28).sum(1)
+    claim("Funding, Sharpe from 28-day profits", "the 2.45 is 0.74",
+          f"the 2.45 is {blocks.mean() / blocks.std() * (365 / 28) ** 0.5:.2f}",
+          "`funding_test_daily.csv`, 28-day blocks counted back from the last day")
+    how = "`funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once"
     invested = fund.loc[("Regimes + coin funding", "headline"), "days_invested_pct"]
     claim("Funding, days with a position", "12% of days", f"{invested:.0f}% of days", how)
     gap = pd.read_csv(R / "funding_test_gaps.csv").set_index("against")
