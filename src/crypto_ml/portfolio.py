@@ -53,7 +53,7 @@ def backtest(forecast: np.ndarray, p: Panel, bars: Bars, start: str, end: str,
     futures account needs no loan, so this is already a return above cash.
     """
     signal, cost = p.table(forecast), costs(p) if cost is None else cost
-    price = execution_price(bars).reindex(p.times).to_numpy()
+    price = execution_price(bars)[p.coins].reindex(p.times).to_numpy()
     hours = (p.times[1] - p.times[0]) / pd.Timedelta(hours=1)
     funding = bars.funding.reindex(columns=p.coins).reindex(p.times.normalize())
     funding = np.nan_to_num(funding.to_numpy() * hours / 24)

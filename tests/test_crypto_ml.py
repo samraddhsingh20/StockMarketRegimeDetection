@@ -123,3 +123,20 @@ def test_trees_learn_and_walk_forward_leaves_the_past_alone(monkeypatch):
     assert p.times[p.time[used]].min() >= pd.Timestamp("2023-03-01")
     ok = used & np.isfinite(y)
     assert np.corrcoef(out[ok], y[ok])[0, 1] > 0.1
+
+
+def test_coins_that_never_make_the_list_do_not_shift_the_others():
+    bars = market()
+    bars.dollars["C3"] = 1.0
+    p = panel(bars, size=20)
+    assert "C3" not in p.coins and len(p.coins) < COINS
+    row = 500
+    price = np.log(execution_price(bars)[p.coins[p.coin[row]]])
+    t = p.times[p.time[row]]
+    move = price[t + pd.Timedelta(hours=24)] - price[t]
+    same = p.time == p.time[row]
+    raw = [np.log(execution_price(bars)[c]) for c in p.coins[p.coin[same]]]
+    vol = p.volatility[p.time[row], p.coin[same]]
+    scaled = np.array([s[t + pd.Timedelta(hours=24)] - s[t] for s in raw]) / vol
+    want = move / p.volatility[p.time[row], p.coin[row]] - scaled.mean()
+    assert labels(p, bars)[row] == pytest.approx(np.clip(want, -5, 5))

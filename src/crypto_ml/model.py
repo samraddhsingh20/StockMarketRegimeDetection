@@ -25,7 +25,7 @@ def execution_price(bars: Bars) -> pd.DataFrame:
 
 def labels(p: Panel, bars: Bars, horizon: int = HORIZON) -> np.ndarray:
     """Return over the horizon in units of the coin's own volatility, minus the average coin's."""
-    price = np.log(execution_price(bars))
+    price = np.log(execution_price(bars)[p.coins])
     ahead = (price.shift(-horizon) - price).reindex(p.times).to_numpy()
     y = np.where(p.tradable, ahead / (p.volatility * np.sqrt(horizon / 24)), np.nan)
     with np.errstate(invalid="ignore"):

@@ -71,8 +71,7 @@ class Panel:
 
 def panel(bars: Bars, step: int = STEP, size: int = UNIVERSE) -> Panel:
     c, q = bars.close, bars.dollars
-    hours, log = c.index, np.log(c)
-    r = log.diff().clip(-0.5, 0.5)
+    hours = c.index
 
     def mean(x, w, need=0.8):
         return x.rolling(w, min_periods=max(1, int(w * need))).mean()
@@ -84,8 +83,16 @@ def panel(bars: Bars, step: int = STEP, size: int = UNIVERSE) -> Panel:
     daily = q.rolling(24, min_periods=20).sum()
     volume = daily.rolling(HOURS, min_periods=480).median()
     rank = volume.where(c.notna()).rank(axis=1, ascending=False)
+    del daily
     age = c.notna().cumsum()
     tradable = (rank <= size) & (age >= HOURS)
+    # Coins that never make the list affect nothing below. Dropping them saves memory.
+    ever = c.columns[(tradable.any() | (c.columns == "BTC")).to_numpy()]
+    bars = Bars(**{k: v.reindex(columns=ever) for k, v in vars(bars).items()})
+    c, q = bars.close, bars.dollars
+    volume, rank, age, tradable = volume[ever], rank[ever], age[ever], tradable[ever]
+    log = np.log(c)
+    r = log.diff().clip(-0.5, 0.5)
 
     vol_day = np.sqrt(mean(bars.variance, 24, 20 / 24) * 24)
     vol_week = np.sqrt(mean(bars.variance, 168, 120 / 168) * 24)
@@ -131,9 +138,12 @@ def panel(bars: Bars, step: int = STEP, size: int = UNIVERSE) -> Panel:
     keep("reversal", mean(r * r.shift(1), 168, 120 / 168) / mean(r**2, 168, 120 / 168))
     # The move in the same four hours of each of the past seven days.
     four = r.rolling(4).sum()
-    seen = [four.shift(24 * k - 4) for k in range(1, 8)]
-    count = sum(x.notna().astype(float) for x in seen)
-    keep("same_hours", sum(x.fillna(0) for x in seen) / count.where(count > 0) / vol_week)
+    added, count = 0.0, 0.0
+    for day in range(1, 8):
+        seen = four.shift(24 * day - 4)
+        added, count = added + seen.fillna(0), count + seen.notna()
+    keep("same_hours", added / count.where(count > 0) / vol_week)
+    del four, seen, added, count
     keep("age", np.log(age.where(age > 0)))
     times = hours[rows]
     yesterday = times.normalize() - pd.Timedelta(days=1)  # the last complete UTC day
