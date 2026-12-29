@@ -1,11 +1,73 @@
 # Stock Market Regime Detection
 
-A Gaussian hidden Markov model labels each trading day as calm or stressed, and a strategy holds SPY
-in calm regimes and Treasury bills in stressed ones. Everything is tested walk-forward: each day's
-label uses only data available at that day's close.
+Hidden Markov models for markets, tested on data they never saw. The main strategy finds hidden **up and down spells** in 68 futures
+markets (shares, bonds, currencies, metals, energy and farm goods), and combines them with **carry**, the return a futures position earns if prices stay put.
 
-A second strategy uses regimes to size the **momentum factor**: buy past winners, short past losers, and hold less when the
-model expects a momentum crash.
+**After trading costs, 2000 to March 2024, planned in advance and tested once:**
+
+| | Sharpe | 95% interval | Worst fall at 10% volatility |
+|---|---|---|---|
+| **Regimes + carry** | **1.05** | 0.63 to 1.49 | 17% |
+| Simple trend rule, same markets and costs | 0.82 | 0.38 to 1.26 | 20% |
+| Buy and hold all 68 markets, equal risk | 0.68 | 0.20 to 1.17 | 29% |
+| Buy and hold S&P 500 futures | 0.35 | 0.00 to 0.72 | 37% |
+
+- **It makes money after costs**, and beats holding the S&P 500: +0.70 Sharpe, 95% interval +0.10 to +1.27.
+- **Its lead over the simple trend rule is 1.29x and not quite significant:** +0.23, interval -0.02 to +0.50.
+- **The HMM's own part is not proven.** The simple trend rule plus carry got 0.95. The HMM's lead over that is 0.10, interval -0.10 to +0.31.
+
+![Growth of $1](reports/futures_growth.png)
+
+## Regimes as a trading signal
+
+**How it works.** Each market is assumed to be in a hidden up or down spell. One Gaussian HMM, shared by all markets, is fitted by Baum-Welch on returns measured in units of each
+market's volatility, using earlier data only and refitted every five years. The forward filter then gives each day's probability of an up spell, and the position follows it: long
+when up is likely, short when down is. The model learned spells of about 300 to 420 days. Carry gets equal weight. Risk is split equally between
+the six classes, then between the markets in each. Decisions made at one close are traded at the next.
+
+**Costs.** Every trade pays twice the cost quoted in the data plus commission, and at least 3% of a usual day's move. Switches between contracts and volatility rebalancing are charged too.
+
+| Cost level | Regimes + carry | Simple trend rule |
+|---|---|---|
+| None | 1.21 | 1.07 |
+| Quoted cost | 1.13 | 0.94 |
+| **Twice quoted, set in advance** | **1.05** | **0.82** |
+| 4 times quoted | 0.89 | 0.57 |
+| 8 times quoted | 0.58 | 0.07 |
+
+**By period**
+
+| | 2000-2009 | 2010-2019 | 2020 to March 2024 |
+|---|---|---|---|
+| Regimes + carry | 1.37 | 0.89 | 0.54 |
+| Simple trend rule | 1.06 | 0.59 | 0.64 |
+| Buy and hold S&P 500 futures | -0.09 | 0.86 | 0.62 |
+
+**Checked afterwards** ([reports/futures_checks.csv](reports/futures_checks.csv))
+
+- Trading ten days later still gives 0.99. Leaving out any one class gives at least 0.82, and leaving out 2008 gives 1.03.
+- At 10% volatility it earned 10.5% a year above cash, and lost money in 4 of 24 full years.
+- It was up in 8 of the S&P 500's 10 worst quarters. Its correlation with the S&P 500 is -0.12.
+- A second implementation, written separately, gives a Sharpe of 1.05 and almost identical daily returns.
+
+**How it was tested.** 62 versions were compared on data up to 1999 ([reports/futures_versions.csv](reports/futures_versions.csv)). The version, costs, benchmarks and pass marks
+were then [committed](MOMENTUM_PLAN.md) before any strategy return after 1999 was computed. 802 versions were compared in all studies in this repository.
+
+**Limits**
+
+- **The ideas are not new.** [Trend following](https://doi.org/10.1016/j.jfineco.2011.11.003) and [carry](https://doi.org/10.1016/j.jfineco.2017.11.002) are published, and were known to have worked over much of this period.
+  So the choice of ideas was not blind, even though the rule was fixed before the test.
+- It has been weaker lately: 0.54 since 2020, below the simple trend rule. Carry lost money in those years.
+- The stricter interval for a seventh test includes zero for both leads: -0.12 to +1.53 against the S&P 500, -0.11 to +0.59 against trend.
+- 68 markets in whole contracts need a large account. Rounding to whole contracts, margin and market impact are not modelled.
+- The list of markets comes from one trader's files today, so delisted markets may be missing.
+
+# Earlier strategies
+
+The strategies below came first and are kept as they were. The version before the futures strategy is tagged `momentum-version`.
+
+A Gaussian HMM also labels each trading day as calm or stressed, and a strategy holds SPY in calm regimes and Treasury bills in stressed ones. Another
+uses regimes to size the **momentum factor**: buy past winners, short past losers, and hold less when the model expects a momentum crash.
 
 | Strategy | Data | Sharpe | Benchmark | Ratio | Difference, 95% interval |
 |---|---|---|---|---|---|
@@ -31,7 +93,7 @@ Four HMMs learn regimes from US momentum since 1926. For each regime they record
 day, filtered probabilities give a forecast, and exposure is forecast mean over forecast variance, between 0 and 1.5. The model never sees the test
 countries. [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md) fixed each test and its pass marks in a commit before the data was used.
 
-**Every single-shot test in this repository, in order.** 740 versions were compared on development data to reach the version in the last three rows.
+**Every single-shot test in this repository, in order.** 740 versions were compared on development data to reach the version in the three rows before the last.
 
 | Test | Result | Pass? |
 |---|---|---|
@@ -41,6 +103,7 @@ countries. [MOMENTUM_PLAN.md](MOMENTUM_PLAN.md) fixed each test and its pass mar
 | Same model, slower trading: momentum across 24 indices and 23 currencies | +0.19 Sharpe, not quite significant | No |
 | Same version again: momentum in shares of six emerging markets | **1.75x** before share trading costs, significant | **Yes**, before those costs |
 | Same version again: momentum in 27 commodity futures, all costs included | 1.30x, just significant | No, below 1.5 |
+| New strategy: regimes + carry on 68 futures markets, after costs | Sharpe 1.05. Beats the S&P 500 significantly, the trend rule not quite | Two of four marks |
 
 **The emerging markets test in detail**
 
@@ -246,6 +309,9 @@ python scripts/momentum_robustness.py
 python scripts/momentum_costs.py RAW_DIR   # needs the share files, see data/README.md
 python scripts/momentum_commodity_test.py FUTURES_DIR   # needs pysystemtrade's price files
 python scripts/momentum_commodity_periods.py
+python scripts/futures_develop.py FUTURES_DIR   # three minutes, needs the same price files
+python scripts/futures_test.py FUTURES_DIR      # two minutes
+python scripts/futures_checks.py FUTURES_DIR
 python scripts/make_figures.py
 python scripts/verify_claims.py     # checks every number on this page
 ```

@@ -70,7 +70,9 @@ with over 20 misprints.
 [Poland](https://www.kaggle.com/datasets/hadzio/warsaw-stock-exchage-onbalance-volume-obv) and
 [Brazil](https://www.kaggle.com/datasets/ronaldoaf/brazil-stock-exchange-historical-quote-19952019). The raw files (about 2.5 GB) are not in the repository.
 
-## Commodity futures (not copied here)
+## Futures prices (not copied here)
 
 Round 7 reads 27 commodity futures from `data/futures` in [pysystemtrade](https://github.com/robcarver17/pysystemtrade) at commit bbf5cf823e16
 (GPL-3 licence). `scripts/build_commodities.py` lists the contracts and turns prices into returns. The daily results are in `reports/momentum_daily_commodity.csv`.
+
+Round 8 reads 68 futures markets from the same files and commit, listed in `scripts/build_futures.py`. Its daily results are in `reports/futures_daily.csv`.

@@ -43,7 +43,7 @@ states something else. CI runs it on every push.
 - **Commands:** `python scripts/run_experiment.py` for all results except the audit of the first
   version (`audit_original.py`) and the allocation study (`research.py`, `evaluate_winner.py`),
   the country test (`transfer_develop.py`, `transfer_test.py`) and the momentum tests
-  (`momentum_*.py`).
+  (`momentum_*.py`, `futures_*.py`).
 - **Momentum tests:** 20 bps per unit of exposure, traded at the next close. "Ratio" there is
   against the same factor at constant exposure. Data: `data/momentum_daily.csv`,
   `global_markets_daily.csv` and `emerging_momentum_daily.csv`.
@@ -51,8 +51,12 @@ states something else. CI runs it on every push.
 
 ## The 1.5x Sharpe claim
 
-**Supported for momentum, not for timing the stock market.**
+**Supported after costs against buy and hold, not against a simple trend rule.**
 
+- **Regimes + carry on 68 futures markets, after costs:** Sharpe 1.05 against 0.35 for S&P 500
+  futures, 3.0x and significant, and against 0.68 for holding all 68 markets, 1.55x and not
+  significant. Against a simple trend rule it is 1.29x, not quite significant. 2000 to March 2024,
+  planned first and run once. This is a different strategy from the one first described.
 - **Momentum sized by regime: 1.75x** the same factor unmanaged, on shares in six emerging markets,
   1998 to 2026, before the cost of trading each share. At typical emerging-market costs neither side
   makes money as tested. The version, benchmark and pass marks were committed first, the test was
@@ -319,12 +323,85 @@ def main() -> int:
     falls = [-spans.loc["1975-2024", f"{k}_drawdown_at_10pct_vol"] for k in ("hmm", "unmanaged")]
     claim("Commodity futures: worst drawdown", "42% against 47%",
           f"{falls[0]:.0%} against {falls[1]:.0%}", how)
+    fut = pd.read_csv(R / "futures_test.csv").set_index(["cost_multiple", "strategy"])
+    top = fut.loc[1.0]
+    how = "`futures_test.py`, 68 futures markets, 2000 to March 2024, run once"
+    ours, trend, stocks = "Regimes + carry", "Simple trend rule", "Buy and hold S&P 500"
+
+    def span(low: float, high: float) -> str:
+        return f"{low:+.2f} to {high:+.2f}"
+
+    for name, said in {
+        ours: "**1.05** | 0.63 to 1.49 | 17%",
+        trend: "0.82 | 0.38 to 1.26 | 20%",
+        "Buy and hold all 68": "0.68 | 0.20 to 1.17 | 29%",
+        stocks: "0.35 | 0.00 to 0.72 | 37%",
+    }.items():
+        row = top.loc[name]
+        value = f"{row['sharpe']:.2f}"
+        value = f"**{value}**" if name == ours else value
+        claim(f"Futures, {name}: Sharpe, interval, worst fall", said,
+              f"{value} | {row['low']:.2f} to {row['high']:.2f} | "
+              f"{-row['drawdown_at_10pct_vol']:.0%}", how)
+    for name, said in {stocks: "+0.70 Sharpe, 95% interval +0.10 to +1.27",
+                       trend: "+0.23, interval -0.02 to +0.50",
+                       "Trend + carry": "0.10, interval -0.10 to +0.31"}.items():
+        row = top.loc[name]
+        gap = f"{row['gap']:+.2f}" if name != "Trend + carry" else f"{row['gap']:.2f}"
+        word = " Sharpe, 95% interval " if name == stocks else ", interval "
+        claim(f"Futures, lead over {name}", said,
+              gap + word + span(row["gap_low"], row["gap_high"]), how)
+    strict = " against the S&P 500, ".join(
+        span(top.loc[n, "strict_low"], top.loc[n, "strict_high"]) for n in (stocks, trend))
+    claim("Futures, stricter intervals",
+          "-0.12 to +1.53 against the S&P 500, -0.11 to +0.59", strict, how)
+    claim("Futures, ratio to the trend rule", "1.29x",
+          f"{top.loc[ours, 'sharpe'] / top.loc[trend, 'sharpe']:.2f}x", how)
+    claim("Futures, trend plus carry", "carry got 0.95",
+          f"carry got {top.loc['Trend + carry', 'sharpe']:.2f}", how)
+    for multiple, said in {0.0: "| None | 1.21 | 1.07 |", 0.5: "| Quoted cost | 1.13 | 0.94 |",
+                           2.0: "| 4 times quoted | 0.89 | 0.57 |"}.items():
+        pair = [f"{fut.loc[(multiple, n), 'sharpe']:.2f}" for n in (ours, trend)]
+        claim(f"Futures at {2 * multiple:.0f} times quoted costs", said,
+              f"| {said.split(' | ')[0][2:]} | {pair[0]} | {pair[1]} |", how)
+    tests = pd.read_csv(R / "futures_checks.csv", index_col=0)
+    how = "`futures_checks.py`, after the test"
+    claim("Futures at 8 times quoted costs", "| 8 times quoted | 0.58 | 0.07 |",
+          "| 8 times quoted | {:.2f} | {:.2f} |".format(*tests.loc["8 times quoted costs"][:2]),
+          how)
+    claim("Futures, traded ten days later", "still gives 0.99",
+          f"still gives {tests.loc['traded 10 days later', ours]:.2f}", how)
+    left_out = [c for c in tests.index if c.startswith("without ") and "2008" not in c]
+    fewest = tests.loc[left_out, ours]
+    claim("Futures, any one class left out", "at least 0.82", f"at least {fewest.min():.2f}", how)
+    claim("Futures without 2008", "leaving out 2008 gives 1.03",
+          f"leaving out 2008 gives {tests.loc['without 2008', ours]:.2f}", how)
+    spans = pd.read_csv(R / "futures_periods.csv", index_col=0)
+    for name, said in {ours: "1.37 | 0.89 | 0.54", trend: "1.06 | 0.59 | 0.64",
+                       stocks: "-0.09 | 0.86 | 0.62"}.items():
+        claim(f"Futures by period, {name}", said,
+              " | ".join(f"{v:.2f}" for v in spans.loc[name].iloc[1:]), "`futures_test.py`")
+    fact = pd.read_csv(R / "futures_facts.csv", index_col=0)["value"]
+    claim("Futures, yearly return at 10% volatility", "10.5% a year",
+          f"{fact['return_per_year_at_10pct_vol']:.1%} a year", how)
+    claim("Futures, losing years", "4 of 24 full years",
+          f"{fact['losing_years']:.0f} of {fact['full_years']:.0f} full years", how)
+    claim("Futures, worst S&P 500 quarters", "8 of the S&P 500's 10",
+          f"{fact['winning_quarters_of_those_10']:.0f} of the S&P 500's 10", how)
+    claim("Futures, correlation with the S&P 500", "S&P 500 is -0.12",
+          f"S&P 500 is {fact['correlation_with_sp500']:.2f}", how)
+    tried = len(pd.read_csv(R / "futures_versions.csv"))
+    claim("Futures versions compared", "62 versions", f"{tried} versions", "`futures_develop.py`")
+
     developed = sum(
         len(pd.read_csv(R / f"{f}.csv"))
         for f in ("sensitivity", "research_versions", "transfer_versions", "momentum_versions",
                   "momentum_refinements")
     )
-    claim("Versions compared in all studies", "740", str(developed), "Rows of the version tables")
+    claim("Versions compared before the futures study", "740", str(developed),
+          "Rows of the version tables")
+    claim("Versions compared in all studies", "802", str(developed + tried),
+          "Rows of the version tables")
 
     readme = (ROOT / "README.md").read_text()
     bad = [

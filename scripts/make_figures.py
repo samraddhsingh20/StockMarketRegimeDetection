@@ -84,6 +84,31 @@ def sensitivity() -> None:
     fig.savefig(REPORTS / "sensitivity.png", dpi=150)
 
 
+def futures_growth() -> None:
+    daily = pd.read_csv(REPORTS / "futures_daily.csv", index_col=0, parse_dates=True)
+    fig, ax = plt.subplots(figsize=(10, 4.4), layout="constrained")
+    names = {
+        "Regimes + carry": (BLUE, 2.0),
+        "Simple trend rule": (ORANGE, 1.4),
+        "Buy and hold S&P 500": (MUTED, 1.4),
+    }
+    for name, (color, width) in names.items():
+        # Same volatility for all, so the gap shows the difference in Sharpe ratio.
+        wealth = (1 + daily[name] * 0.1 / (daily[name].std() * np.sqrt(252))).cumprod()
+        ax.plot(wealth, color=color, lw=width, label=f"{name}: ${wealth.iloc[-1]:.1f}")
+    ax.set_yscale("log")
+    ax.set_yticks([1, 2, 5, 10], ["$1", "$2", "$5", "$10"])
+    ax.minorticks_off()
+    ax.grid(axis="y")
+    ax.legend(frameon=False, loc="upper left")
+    ax.set_title(
+        "Growth of $1 above cash after costs, 2000 to March 2024, all scaled to 10% volatility",
+        loc="left",
+        fontsize=11,
+    )
+    fig.savefig(REPORTS / "futures_growth.png", dpi=150)
+
+
 def momentum_growth() -> None:
     daily = pd.read_csv(REPORTS / "momentum_daily_emerging.csv", index_col=0, parse_dates=True)
     fig, ax = plt.subplots(figsize=(10, 4.2), layout="constrained")
@@ -109,3 +134,4 @@ if __name__ == "__main__":
     wealth_and_drawdown()
     sensitivity()
     momentum_growth()
+    futures_growth()
