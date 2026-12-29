@@ -35,3 +35,19 @@ Written on 29 December 2026. No intraday price from 2024 onwards has been used i
 **Expectation.** A Sharpe between 0.5 and 2.5.
 
 **Whatever happens, it is reported.**
+
+## Outcome (added after the test)
+
+Sharpe after costs, January 2024 to 25 December 2026: **0.39** from daily profits and 0.37 from 28-day profits. 5.3% a year with a worst fall of 24%.
+
+| Pass mark | Result | Met? |
+|---|---|---|
+| Sharpe above 2, daily and 28-day | 0.39 and 0.37 | No |
+| 95% and 99.58% intervals above zero | -0.87 to 1.71, and -1.32 to 2.25 | No |
+| Beats the linear model | +1.25, interval +0.40 to +2.16 | **Yes** |
+
+By year: 0.62, 1.81 and -1.31. At double cost -1.62, at costs of 6, 8 and 10 basis points 1.09, four hours later -0.27.
+
+**Where the money went, a year.** Price moves earned 50% of capital. Trading cost 27% and funding 17.5%. In development funding had cost 1%.
+
+The first attempt ran out of memory before it printed anything. The feature code then dropped coins that never enter the universe, with identical features.

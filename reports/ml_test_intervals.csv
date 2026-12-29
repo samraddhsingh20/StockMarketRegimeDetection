@@ -1,0 +1,6 @@
+rule,against,strategy_low_95,strategy_high_95,gap_low_95,gap_high_95,strategy_low_strict,strategy_high_strict,gap_low_strict,gap_high_strict
+Boosted trees,Linear model,-0.869,1.712,0.398,2.155,-1.319,2.251,-0.063,2.499
+Boosted trees,Yesterday's losers,-0.869,1.712,4.057,6.683,-1.319,2.251,3.47,7.252
+Boosted trees,Last week's winners,-0.869,1.712,-1.479,2.357,-1.319,2.251,-2.355,3.232
+Boosted trees,Near the top of the week's range,-0.869,1.712,-1.158,2.674,-1.319,2.251,-1.997,3.476
+Boosted trees,Low funding,-0.869,1.712,-1.203,1.569,-1.319,2.251,-1.836,2.122
