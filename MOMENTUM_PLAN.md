@@ -222,3 +222,16 @@ Round 7 used some of the same commodity prices. The list of markets comes from w
 nothing over a simple trend rule once carry was in both (1.24 against 1.22).
 
 **Whatever happens, it is reported.**
+
+## Outcome of round 8 (added after it)
+
+Sharpe after costs, 2000 to 28 March 2024: **1.05** for regimes plus carry, 0.82 for the simple trend rule, 0.35 for S&P 500 futures.
+
+| Pass mark | Result | Met? |
+|---|---|---|
+| Makes money | 95% interval 0.63 to 1.49 | **Yes** |
+| Beats buy and hold of the S&P 500 | +0.70, interval +0.10 to +1.27. The 99.3% interval, -0.12 to +1.53, includes zero | **Yes**, at 95% |
+| Beats the simple trend rule | +0.23, interval -0.02 to +0.50 | No, just short |
+| The HMM is credited | +0.10 over trend plus carry, interval -0.10 to +0.31 | No |
+
+The version is not changed after seeing this. Checks made afterwards are in `reports/futures_checks.csv`.

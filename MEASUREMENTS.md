@@ -19,7 +19,7 @@ states something else. CI runs it on every push.
 - **Commands:** `python scripts/run_experiment.py` for all results except the audit of the first
   version (`audit_original.py`) and the allocation study (`research.py`, `evaluate_winner.py`),
   the country test (`transfer_develop.py`, `transfer_test.py`) and the momentum tests
-  (`momentum_*.py`).
+  (`momentum_*.py`, `futures_*.py`).
 - **Momentum tests:** 20 bps per unit of exposure, traded at the next close. "Ratio" there is
   against the same factor at constant exposure. Data: `data/momentum_daily.csv`,
   `global_markets_daily.csv` and `emerging_momentum_daily.csv`.
@@ -27,8 +27,12 @@ states something else. CI runs it on every push.
 
 ## The 1.5x Sharpe claim
 
-**Supported for momentum, not for timing the stock market.**
+**Supported after costs against buy and hold, not against a simple trend rule.**
 
+- **Regimes + carry on 68 futures markets, after costs:** Sharpe 1.05 against 0.35 for S&P 500
+  futures, 3.0x and significant, and against 0.68 for holding all 68 markets, 1.55x and not
+  significant. Against a simple trend rule it is 1.29x, not quite significant. 2000 to March 2024,
+  planned first and run once. This is a different strategy from the one first described.
 - **Momentum sized by regime: 1.75x** the same factor unmanaged, on shares in six emerging markets,
   1998 to 2026, before the cost of trading each share. At typical emerging-market costs neither side
   makes money as tested. The version, benchmark and pass marks were committed first, the test was
@@ -151,7 +155,33 @@ states something else. CI runs it on every push.
 | Commodity futures from 2010 | 0.29 against 0.10 | `momentum_commodity_periods.py` |
 | Commodity futures from 2010: trend and volatility rule | volatility rule got 0.40 | `momentum_commodity_periods.py` |
 | Commodity futures: worst drawdown | 42% against 47% | `momentum_commodity_periods.py` |
-| Versions compared in all studies | 740 | Rows of the version tables |
+| Futures, Regimes + carry: Sharpe, interval, worst fall | **1.05** | 0.63 to 1.49 | 17% | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures, Simple trend rule: Sharpe, interval, worst fall | 0.82 | 0.38 to 1.26 | 20% | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures, Buy and hold all 68: Sharpe, interval, worst fall | 0.68 | 0.20 to 1.17 | 29% | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures, Buy and hold S&P 500: Sharpe, interval, worst fall | 0.35 | 0.00 to 0.72 | 37% | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures, lead over Buy and hold S&P 500 | +0.70 Sharpe, 95% interval +0.10 to +1.27 | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures, lead over Simple trend rule | +0.23, interval -0.02 to +0.50 | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures, lead over Trend + carry | 0.10, interval -0.10 to +0.31 | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures, stricter intervals | -0.12 to +1.53 against the S&P 500, -0.11 to +0.59 | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures, ratio to the trend rule | 1.29x | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures, trend plus carry | carry got 0.95 | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures at 0 times quoted costs | | None | 1.21 | 1.07 | | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures at 1 times quoted costs | | Quoted cost | 1.13 | 0.94 | | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures at 4 times quoted costs | | 4 times quoted | 0.89 | 0.57 | | `futures_test.py`, 68 futures markets, 2000 to March 2024, run once |
+| Futures at 8 times quoted costs | | 8 times quoted | 0.58 | 0.07 | | `futures_checks.py`, after the test |
+| Futures, traded ten days later | still gives 0.99 | `futures_checks.py`, after the test |
+| Futures, any one class left out | at least 0.82 | `futures_checks.py`, after the test |
+| Futures without 2008 | leaving out 2008 gives 1.03 | `futures_checks.py`, after the test |
+| Futures by period, Regimes + carry | 1.37 | 0.89 | 0.54 | `futures_test.py` |
+| Futures by period, Simple trend rule | 1.06 | 0.59 | 0.64 | `futures_test.py` |
+| Futures by period, Buy and hold S&P 500 | -0.09 | 0.86 | 0.62 | `futures_test.py` |
+| Futures, yearly return at 10% volatility | 10.5% a year | `futures_checks.py`, after the test |
+| Futures, losing years | 4 of 24 full years | `futures_checks.py`, after the test |
+| Futures, worst S&P 500 quarters | 8 of the S&P 500's 10 | `futures_checks.py`, after the test |
+| Futures, correlation with the S&P 500 | S&P 500 is -0.12 | `futures_checks.py`, after the test |
+| Futures versions compared | 62 versions | `futures_develop.py` |
+| Versions compared before the futures study | 740 | Rows of the version tables |
+| Versions compared in all studies | 802 | Rows of the version tables |
 
 Every setting that was run, with its ratio in all three periods, is in
 [reports/sensitivity.csv](reports/sensitivity.csv).

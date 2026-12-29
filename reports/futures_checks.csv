@@ -1,0 +1,14 @@
+check,Regimes + carry,Simple trend rule,ratio
+as tested,1.0509,0.8178,1.285
+traded 1 days later,1.053,0.8218,1.2813
+traded 5 days later,1.0261,0.7207,1.4237
+traded 10 days later,0.9909,0.602,1.6461
+6 times quoted costs,0.7376,0.3164,2.331
+8 times quoted costs,0.5809,0.066,8.8085
+without ags,1.0357,0.8037,1.2886
+without metals,0.9864,0.7387,1.3352
+without energy,1.0027,0.7392,1.3564
+without bonds,0.8238,0.6904,1.1933
+without equity,1.0184,0.8238,1.2363
+without fx,1.0765,0.8684,1.2397
+without 2008,1.0338,0.8143,1.2695

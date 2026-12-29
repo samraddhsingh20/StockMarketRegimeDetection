@@ -1,0 +1,10 @@
+fact,value
+return_per_year_at_10pct_vol,0.1051
+correlation_with_sp500,-0.1213
+correlation_with_trend,0.831
+beta_to_sp500,-0.0635
+full_years,24.0
+losing_years,4.0
+worst_year,-0.0602
+gain_in_10_worst_sp500_quarters,0.0506
+winning_quarters_of_those_10,8.0
