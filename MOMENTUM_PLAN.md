@@ -296,3 +296,84 @@ Sharpe after costs and above cash, January 2024 to September 2026: **2.45** for 
 At 30 basis points a trade the Sharpe is 1.39, and at double cost 0.54.
 
 The first run printed empty intervals, because some resamples hold only idle days and their Sharpe is undefined. They now count as zero. Nothing else changed. A separate implementation from the raw files gave 2.447 as well.
+
+# Round 10: a crypto futures portfolio, from research to paper trading
+
+Written and committed before any price signal was computed on data after 2023.
+
+**Why.** Round 9 earned its profit in one 60-day spell. A strategy that is worth deploying needs many independent bets. This round trades up to 30 coins at once, long and short.
+
+**Data.** The daily perpetual futures of round 9, all contracts including those that have ended, from 2021. Coin prices stand in for 2017 to 2020. Development used October 2017 to December 2023.
+
+**What has been seen of the test years.** Round 9 used 2024 to 2026 for its funding rule, and printed the Sharpe of holding bitcoin in each year. No price signal has been run on them. So the data is not fully unseen, but this strategy's result is not known.
+
+**Versions tried.** About 130 in development, so about 1,115 in this repository in total. Hourly signals were tried and dropped: faster trading lost more to costs than it earned.
+
+**The rule, fixed.** `target_weights` in `src/regime_detection/crypto/strategy.py`, traded by `simulate.py`.
+
+- Universe: the 30 most traded coins of the past month that are at least 60 days old.
+- Relative strength: where each coin sits in its price range of the past 15 to 40 days, against the average coin. Weight 1.
+- Market regime: a two-state HMM of up and down spells, shared by all coins. The average coin's state sets one position in the whole market. Weight 0.5.
+- Carry: long coins with low funding, short coins with high funding, over 7 days. Weight 0.5.
+- Low volatility: long calm coins, short wild ones. Weight 0.5.
+- Calm or stressed: a second two-state HMM reads the average coin's move and the spread between coins. A signal gets up to 1.5 times its weight in its own regime and down to 0.5 times in the other. The first two belong to calm markets, the last two to stressed ones.
+- Sized for 15% yearly volatility, at most 25% of equity in a coin and 200% in total. HMMs are refitted each January on earlier days.
+- Decided at one midnight UTC, traded at the next.
+
+**Costs.** 7 basis points a trade for the five most traded coins, 10 for the next fifteen, 15 for the rest: a 5 point exchange fee plus spread and slippage. Funding is paid or received as it was. Also reported at two and three times these costs, and traded two days later.
+
+**Development, July 2018 to December 2023** (not a result): Sharpe 2.24 after costs, 1.88 at double cost, 2.08 with fixed weights, 2.12 with no HMM at all, 0.62 for holding bitcoin.
+
+**Test, once.** 1 January 2024 to 26 December 2026.
+
+**Pass marks**
+
+1. Sharpe after costs of at least 1.5.
+2. Its 95% interval is above zero. A 99.4% interval is reported too, because this is the ninth single-shot test.
+3. Beats holding every coin at the same risk, with a 95% interval above zero.
+4. The calm or stressed HMM is credited only if it beats fixed weights, with a 95% interval above zero. The two HMMs together are credited only if the rule beats the version with no HMM in the same way.
+
+**Known limits, stated in advance.** Coin prices before 2021 come from a list that favours coins that lasted, so development is flattered. 2022 was weak. Trading with borrowed size on one exchange carries the risk that the exchange fails, which is not in the prices.
+
+**Expectation.** A lower Sharpe than in development, perhaps 1.0 to 1.5. The HMM's own part will probably not be significant over three years.
+
+**Whatever happens, it is reported.**
+
+## Outcome of round 10 (added after it)
+
+Sharpe after costs, January 2024 to 26 December 2026: **0.64** for the regime-weighted portfolio. 1.29 with fixed weights, 1.50 with no HMM at all, -0.24 for holding every coin, 0.16 for holding bitcoin.
+
+| Pass mark | Result | Met? |
+|---|---|---|
+| Sharpe of at least 1.5 | 0.64 | No |
+| 95% interval above zero | -0.97 to 2.13 | No |
+| Beats holding every coin | +0.89, interval -0.59 to +2.32 | No |
+| The calm or stressed HMM is credited | -0.64, interval -1.32 to -0.01 | **No, it did harm** |
+| The two HMMs together are credited | -0.85, interval -1.60 to -0.11 | **No, they did harm** |
+
+**Why it failed.** In development relative strength made twice as much per unit of risk in calm markets as in stressed ones. After 2023 it did as well in both (1.46 calm, 1.64 stressed). The tilt cut it at the wrong times. The pattern it was built on was chance.
+
+A separate implementation from the raw files gave 1.52 for the version with no HMM, with daily returns correlated 0.999.
+
+# Round 11: is the version without an HMM real?
+
+Written and committed before the coins below were looked at after 2023.
+
+**Why.** The version with no HMM scored 1.50 in round 10, but it was a comparison there and not the entry. Choosing it now is choosing with hindsight. It needs evidence from data no test has used.
+
+**The test.** The same rule and settings on the **50 coins ranked 31 to 80 by volume**, January 2024 to 26 December 2026. No round has read them after 2023. The years are the same, but the coins are not, and in development the two sets of daily profits had a correlation of only 0.37. Costs are 15 basis points a trade, as before for coins of this size. 20 and 30 are also reported.
+
+**Development, February 2021 to December 2023:** Sharpe 0.97 on these coins, 0.68 at 20 basis points. 12 more runs, so about 1,127 in total.
+
+**Pass mark.** Sharpe after costs above zero with a 95% interval above zero. The rule goes into paper trading either way, on the top 30 coins, and the plan says which result it had.
+
+**Expectation.** Positive, near 0.7. Three years are too few for that to be significant.
+
+## Outcome of round 11 (added after it)
+
+Coins ranked 31 to 80, January 2024 to 26 December 2026: Sharpe after costs **0.49**, 95% interval -0.83 to 1.68. **The mark is not met.** The result is positive but could be chance. It is 1.19 before costs, 0.26 at 20 basis points a trade and -0.21 at 30.
+Its daily profits have a correlation of 0.33 with the top 30 coins. Relative strength alone made nothing after costs here (0.09), so the edge on smaller coins is mostly in carry and low volatility.
+
+**What goes into paper trading.** Two books on live prices: `simple`, with no HMM, and `regime`, with both HMMs. The second failed, and runs so that the comparison goes on with prices nobody has seen. No rule changes from here.
+
+**What would count as success.** After one year of paper trading, the simple book is judged on its Sharpe after real order-book costs. One year is short: even a true Sharpe of 1.0 has about a one in six chance of a losing year.

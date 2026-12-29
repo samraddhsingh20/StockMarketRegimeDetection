@@ -1,0 +1,48 @@
+# Simulated trading on live public prices. It holds no keys and cannot place a real order.
+# The record is kept on its own branch, `crypto-paper-record`, so the code's history stays clean.
+name: Crypto paper trading
+on:
+  schedule: # GitHub runs schedules only once this file is on the default branch
+    - cron: "7 0 * * *"
+    - cron: "37 2 * * *" # second chance. A day that is already recorded is skipped
+  workflow_dispatch:
+  push:
+    branches: [claude/crypto-trader]
+    paths: [src/regime_detection/crypto/**, scripts/crypto_paper.py, .github/workflows/crypto-paper.yml]
+permissions:
+  contents: write
+concurrency:
+  group: crypto-paper
+jobs:
+  trade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/crypto-trader # the code stays on its own branch for now
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - name: Get the record so far
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          url="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads origin crypto-paper-record; then
+            git clone --quiet --depth 1 --branch crypto-paper-record "$url" ../record
+          else
+            git init --quiet --initial-branch crypto-paper-record ../record
+            git -C ../record remote add origin "$url"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: python scripts/crypto_paper.py ../record
+      - name: Save the record
+        run: |
+          cd ../record
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit --quiet -m "Paper trading, $(date -u +%F)"
+          git push --quiet origin crypto-paper-record
