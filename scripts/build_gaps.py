@@ -44,7 +44,8 @@ def main(argv: list[str]) -> None:
     futures, spot, funding, candles = (Path(a) for a in argv[1:5])
     out, first, last = argv[5:8]
     years = range(int(first[:4]), int(last[:4]) + 1)
-    b = pd.concat(pd.read_parquet(futures / f"daily_{y}.parquet") for y in years)
+    files = [futures / f"daily_{y}.parquet" for y in years]
+    b = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
     b = b[b["hours"] == 24].assign(coin=b["symbol"].map(short))
     b["date"] = pd.to_datetime(b["date"]).astype("datetime64[ns]")
     b = b[~b["coin"].isin(NOT_COINS)].set_index(["date", "coin"])
