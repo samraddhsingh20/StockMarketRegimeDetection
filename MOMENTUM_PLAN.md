@@ -171,3 +171,54 @@ Trades are spread over 21 days, as in the cheaper version of round 6. Weights an
 - Before the run, the script was rehearsed on prices with random signs, and the bootstrap was limited to the comparisons shown to save time. Nothing else changed.
 
 **Research is closed.** The version has now been tested on shares, indices, currencies and commodities. Further rounds on what is left would mostly be a search for a lucky number.
+
+# Round 8: regimes as the trading signal, across futures markets
+
+Written and committed before any strategy return after 1999 was computed from this data. Only coverage, dates and the size of extreme daily moves were checked after 1999,
+and the script was rehearsed on prices with random signs. Research was closed after round 7. It was reopened on 29 December 2026 because the project's owner asked for a strategy that
+makes money after costs and beats a simple trend rule. This is a new strategy, not another version of the earlier one.
+
+**Idea.** Rounds 1 to 7 used regimes to change the size of a bet. Here the regime is the bet. Each futures market is assumed to be in a hidden up or down spell. The HMM turns past returns
+into the probability of each, and the position follows it: long when an up spell is likely, short when a down spell is. That is trend following, derived from a model. It is combined
+with **carry**, the return a futures position earns if prices along its curve stay put. Both ideas are well known (Moskowitz, Ooi and Pedersen, 2012; Koijen, Moskowitz, Pedersen and Vrugt, 2018).
+
+**Data.** 68 futures markets in six classes: farm goods, metals, energy, bonds, shares and currencies, from [pysystemtrade](https://github.com/robcarver17/pysystemtrade) at commit bbf5cf823e16.
+One contract per product, chosen on history, data quality and cost only (`scripts/build_futures.py`).
+
+**Development.** Data up to 31 December 1999 only. 62 versions, all listed in `reports/futures_versions.csv`. Together with the earlier studies that makes 802.
+
+**Chosen version**
+
+- One HMM for all markets: two regimes with one shared variance, fitted by Baum-Welch on returns in units of each market's volatility, and on their mirror image, so up and down are treated alike.
+  Daily moves are cut at 1.5 units. Refitted every five years on earlier data only. The signal is smoothed over 5 days.
+- Carry: the yearly slope of the futures curve per unit of risk, averaged over 90 days.
+- Equal weights on the two signals. Equal risk to each class, then to each market in it. A position moves only when it is 30% of its usual size away from target.
+- Decided at one close, traded at the next.
+
+In development, refitting as above, it had a Sharpe of 1.24 after costs in 1980-1999, against 0.99 for the simple trend rule. These are **not** results.
+
+**Costs.** Every trade pays twice the cost quoted in the data, plus commission, and never less than 3% of the market's usual daily move. Rebalancing for volatility and both trades of each switch of contract
+are charged. Also reported at half, double and no cost.
+
+**Test, once.** January 2000 to 28 March 2024.
+
+**Benchmarks, all after the same costs**
+
+1. **Simple trend rule:** long if the price is above its level a year ago, short if below, same markets, risk and buffer. It was the best simple trend rule in development.
+2. **Buy and hold:** S&P 500 futures.
+3. Also shown: buy and hold of all 68 markets, each signal alone, and the simple trend rule plus carry.
+
+**Pass marks**
+
+- Makes money: the 95% interval of the Sharpe after costs is above zero.
+- Beats the simple trend rule: the 95% interval of the difference is above zero. A 99.3% interval is reported too, because this is the seventh single-shot test.
+- Beats buy and hold of the S&P 500: same rule.
+- The HMM is credited only if regimes plus carry beats trend plus carry, with a 95% interval above zero.
+
+**Known limits, stated in advance.** Published research says trend following and carry worked over much of this period, and that trend weakened after 2009, so choosing these ideas was not blind to the test years.
+Round 7 used some of the same commodity prices. The list of markets comes from what one trader's files hold today, so markets that were delisted may be missing.
+
+**Expectation.** It should make money and beat buy and hold. Beating trend is likely in size but may not be significant, because the two are closely related. In development, the HMM added almost
+nothing over a simple trend rule once carry was in both (1.24 against 1.22).
+
+**Whatever happens, it is reported.**

@@ -1,0 +1,63 @@
+version,gross,net,net_1980s,net_1990s,traded_per_year
+long only,0.3144,0.211,-0.1498,0.7275,3.4076
+"trend, 65 days",1.1556,0.8132,0.797,0.8527,19.5524
+"trend, 125 days",0.9563,0.6934,0.7949,0.5744,13.3337
+"trend, 200 days",1.0511,0.8318,0.7219,1.0135,11.1253
+"trend, 250 days",1.1943,0.9926,0.8979,1.1622,10.121
+above or below 200-day average,1.0,0.7572,0.6421,0.9315,13.2566
+"moving average crossover, 32 and 128 days",0.877,0.7504,0.6057,0.9612,5.4558
+"moving average crossover, 64 and 256 days",0.7782,0.6635,0.4574,0.9509,3.8765
+carry,0.9046,0.7378,0.7515,0.7514,3.7826
+carry within each class,0.4337,0.163,-0.1067,0.3844,3.3079
+"2 regimes, clip 5, free variance False",0.2789,-0.5714,0.2944,-1.7396,65.7053
+"2 regimes, clip 5, free variance True",0.59,0.2653,0.2822,0.2527,37.5988
+"2 regimes, clip 1.5",1.3146,1.0867,1.2598,0.8826,23.545
+"2 regimes, clip 2",1.0182,0.6653,1.1646,0.0127,41.5967
+"2 regimes, clip 3",0.4491,-0.2039,0.6641,-1.3609,61.3305
+"2 regimes, weekly",0.7208,0.2404,1.0273,-0.7771,43.4547
+"3 regimes, clip 5, free variance False",0.1627,-0.3384,-0.3362,-0.3497,54.0444
+"3 regimes, clip 5, free variance True",0.5665,0.2054,0.1694,0.2659,34.4234
+"3 regimes, clip 1.5",1.3011,1.0737,1.2008,0.93,23.2581
+"3 regimes, clip 2",1.1321,0.7521,1.0554,0.3535,45.2845
+"3 regimes, clip 3",0.7776,0.2723,0.3558,0.1684,61.4231
+"3 regimes, weekly",1.1258,0.7656,0.8634,0.6536,41.8847
+"2 mirrored regimes, clip 1",1.2684,1.07,0.9767,1.2179,19.2444
+"3 mirrored regimes, clip 1",1.2501,1.0585,0.9705,1.2002,17.9087
+"2 mirrored regimes, clip 1.5",1.3729,1.1417,1.209,1.0766,25.0488
+"3 mirrored regimes, clip 1.5",1.353,1.1265,1.222,1.0249,24.0514
+"2 mirrored regimes, clip 2",1.3158,1.055,1.2263,0.8531,30.6581
+"3 mirrored regimes, clip 2",1.1918,0.8814,1.2204,0.4516,39.2323
+"2 mirrored regimes, clip 2.5",1.2975,1.0268,1.2295,0.7842,32.7075
+"3 mirrored regimes, clip 2.5",0.8852,0.4662,0.9646,-0.192,56.2534
+"2 mirrored regimes, clip 1.5, buffer 0.2",1.376,1.1245,1.2005,1.0483,30.3534
+"2 mirrored regimes, clip 1.5, buffer 0.4",1.3652,1.1488,1.2104,1.0914,21.0283
+"2 mirrored regimes, clip 1.5, buffer 0.6",1.3467,1.1509,1.2003,1.1099,15.3482
+"2 mirrored regimes, clip 1.5, smoothed 5",1.3464,1.1802,1.1333,1.267,7.2957
+"2 mirrored regimes, clip 1.5, smoothed 10",1.2658,1.1111,1.0074,1.2724,6.2614
+"2 mirrored regimes, clip 1.5, smoothed 21",1.1167,0.9717,0.7731,1.259,5.3792
+strength within each class,0.7483,0.5114,0.2495,0.7158,4.0598
+five-year reversal,0.2847,0.2096,0.5932,-0.4175,3.4869
+negative skew,0.3027,0.1647,-0.2308,0.562,4.2497
+negative skew within each class,0.1921,-0.0228,-0.6527,0.426,4.2416
+"2 mirrored regimes, clip 1, smoothed 10, plus carry",1.2849,1.1302,0.9914,1.3307,4.7008
+"3 mirrored regimes, clip 1, smoothed 10, plus carry",1.2782,1.1248,0.9878,1.3237,4.6834
+"2 mirrored regimes, clip 1.5, smoothed 10, plus carry",1.3231,1.1649,1.1035,1.2708,5.3604
+"3 mirrored regimes, clip 1.5, smoothed 10, plus carry",1.3277,1.1708,1.1124,1.2742,5.4334
+"2 mirrored regimes, clip 2, smoothed 10, plus carry",1.3535,1.1896,1.1999,1.2027,6.0703
+"3 mirrored regimes, clip 2, smoothed 10, plus carry",1.4116,1.2398,1.3234,1.1583,7.6611
+trend + carry,1.4133,1.2381,1.211,1.2887,8.0275
+regimes + carry,1.375,1.2115,1.1866,1.27,5.8429
+3 regimes + carry,1.3789,1.2162,1.1992,1.2652,5.9479
+regimes + trend + 2 carry,1.3741,1.2227,1.1585,1.3236,5.5885
+2 regimes + carry (double weight on regimes),1.4175,1.251,1.212,1.3221,6.8677
+regimes + carry + skew,1.2541,1.1053,0.9062,1.3548,5.7672
+regimes + carry + half skew,1.3701,1.2215,1.0848,1.4139,5.8599
+regimes + carry + skew within class,1.298,1.1309,0.9825,1.3072,5.801
+regimes + carry + strength within class,1.4072,1.225,1.1254,1.3393,5.3561
+trend + carry + skew,1.2886,1.1258,0.936,1.3596,7.3948
+"regimes + carry, portfolio volatility held level over 60 days",1.4187,1.2324,1.1267,1.3384,8.0597
+"regimes + carry, portfolio volatility held level over 125 days",1.4033,1.2191,1.1222,1.3137,7.4903
+"regimes + carry + skew, portfolio volatility held level over 60 days",1.3105,1.1426,0.817,1.47,7.5635
+"regimes + carry + skew, portfolio volatility held level over 125 days",1.2753,1.1116,0.8147,1.4048,7.1862
+"trend, portfolio volatility held level over 60 days",1.3548,1.1415,0.9774,1.2932,12.531
+"trend, portfolio volatility held level over 125 days",1.3022,1.0883,0.9481,1.2152,11.9047
