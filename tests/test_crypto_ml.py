@@ -139,4 +139,46 @@ def test_coins_that_never_make_the_list_do_not_shift_the_others():
     vol = p.volatility[p.time[row], p.coin[same]]
     scaled = np.array([s[t + pd.Timedelta(hours=24)] - s[t] for s in raw]) / vol
     want = move / p.volatility[p.time[row], p.coin[row]] - scaled.mean()
-    assert labels(p, bars)[row] == pytest.approx(np.clip(want, -5, 5))
+    assert labels(p, bars, funding=False)[row] == pytest.approx(np.clip(want, -5, 5))
+
+
+def test_funding_paid_is_taken_off_the_label_of_the_coin_that_pays_it():
+    bars = market()
+    p = panel(bars, size=20)
+    dear = bars.funding.copy() * 0
+    coin = p.coins[p.coin[0]]
+    dear[coin] = 0.02
+    free = labels(p, bars, funding=False)
+    paid = labels(p, Bars(**{**vars(bars), "funding": dear}))
+    mine = (p.coins[p.coin] == coin) & np.isfinite(free) & (np.abs(free) < 4) & (np.abs(paid) < 4)
+    vol = p.volatility[p.time[mine], p.coin[mine]]
+    share = 1 - 1 / 20  # the average coin's label falls a little too
+    assert np.allclose(free[mine] - paid[mine], 0.02 / vol * share, rtol=0.1)
+
+
+def test_optimiser_is_neutral_stays_put_when_a_trade_cannot_pay_and_beats_the_plain_rule():
+    bars = market(drift=0.0006)
+    p = panel(bars, size=COINS)
+    t, n = len(p.times) - 5, len(p.coins)
+    signal = np.linspace(-0.3, 0.3, n)
+    cost = np.full(n, 0.001)
+    w = pf.optimal_positions(np.zeros(n), signal, p, t, cost)
+    assert np.abs(w).sum() > 0.1 and abs(w.sum()) < 0.01 and np.abs(w).max() <= pf.CAP
+    assert np.allclose(pf.optimal_positions(np.zeros(n), signal, p, t, cost * 100), 0)
+    again = pf.optimal_positions(w, signal, p, t, cost)
+    assert np.abs(again - w).sum() < 0.02  # nothing new was learned, so nothing is traded
+    # No nearby neutral book has a better objective.
+    vol = np.clip(p.volatility[t], *pf.VOL_LIMITS)
+
+    def value(x):
+        gain = ((signal - signal.mean()) * vol) @ x - pf.RISK_AVERSION / 2 * (vol**2 @ x**2)
+        return gain - pf.TRADE_PENALTY * cost @ np.abs(x)
+
+    rng = np.random.default_rng(0)
+    b = np.column_stack([np.ones(n), np.nan_to_num(p.beta[t], nan=1.0)])
+    for _ in range(200):
+        step = rng.normal(0, 0.002, n)
+        step -= b @ np.linalg.lstsq(b, step, rcond=None)[0]
+        near = w + step
+        if np.abs(near).max() <= pf.CAP and np.abs(near).sum() <= pf.GROSS:
+            assert value(near) <= value(w) + 2e-5

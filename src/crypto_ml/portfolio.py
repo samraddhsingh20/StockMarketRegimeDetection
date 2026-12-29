@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from .features import Bars, Panel
-from .model import execution_price
+from .model import execution_price, funding_paid
 
 RATE = 0.15  # share of the way to the target that is traded at each decision
 CAP = 0.05  # most in one coin, as a share of capital
@@ -13,6 +13,8 @@ COSTS = ((5, 0.0007), (20, 0.0010), (np.inf, 0.0015))  # per trade, by volume ra
 DELISTED = 0.02  # lost on a position whose prices stop
 VOL_LIMITS = (0.02, 0.30)
 MIN_COINS = 20
+RISK_AVERSION = 60.0  # of the optimiser: how much a day's variance counts against a day's profit
+TRADE_PENALTY = 4.0  # a forecast must be worth this many times the cost of acting on it
 
 
 def target(forecast: np.ndarray, volatility: np.ndarray, beta: np.ndarray) -> np.ndarray:
@@ -37,6 +39,44 @@ def next_positions(held: np.ndarray, signal: np.ndarray, p: Panel, t: int) -> np
     return held + rate * (aim - held)
 
 
+def optimal_positions(
+    held: np.ndarray, signal: np.ndarray, p: Panel, t: int, cost: np.ndarray
+) -> np.ndarray:
+    """Positions with the best expected profit after risk and the cost of getting there.
+
+    Maximises  profit'w - RISK_AVERSION / 2 * sum(variance * w^2) - TRADE_PENALTY * cost'|w - held|
+    with zero net dollars and zero beta. For fixed prices of those two limits each coin has a closed
+    form: move only as far as the last trade that still pays, and otherwise stay. The two prices are
+    found by Newton steps.
+    """
+    vol = p.volatility[t]
+    ok = p.tradable[t] & np.isfinite(signal) & (np.nan_to_num(vol) > 0.002)
+    out = held * 0.5  # coins that left the universe are sold off in halves
+    if ok.sum() < MIN_COINS:
+        return out
+    vol = np.clip(vol[ok], *VOL_LIMITS)
+    profit = (signal[ok] - signal[ok].mean()) * vol
+    risk = RISK_AVERSION * vol**2
+    beta = np.nan_to_num(p.beta[t], nan=1.0)
+    limits = np.column_stack([np.ones(ok.sum()), beta[ok]])
+    others = np.array([out[~ok].sum(), out[~ok] @ beta[~ok]])
+    old, pay = held[ok], TRADE_PENALTY * cost[ok]
+    prices, new = np.zeros(2), held[ok].copy()
+    for _ in range(60):
+        best = (profit - limits @ prices) / risk
+        up, down = best - pay / risk, best + pay / risk
+        new = np.clip(np.where(up > old, up, np.where(down < old, down, old)), -CAP, CAP)
+        error = limits.T @ new + others
+        if np.abs(error).max() < 1e-3:
+            break
+        free = (new != old) & (np.abs(new) < CAP)
+        slope = (limits[free] / risk[free, None]).T @ limits[free]
+        slope += np.eye(2) * (0.02 * len(old) + 1e-3) / risk.mean()
+        prices = prices + 0.7 * np.linalg.solve(slope, error)
+    out[ok] = new * min(1.0, GROSS / max(np.abs(new).sum(), 1e-12))
+    return out
+
+
 def costs(p: Panel) -> np.ndarray:
     out = np.full(p.rank.shape, COSTS[-1][1])
     for limit, cost in reversed(COSTS[:-1]):
@@ -46,7 +86,8 @@ def costs(p: Panel) -> np.ndarray:
 
 def backtest(forecast: np.ndarray, p: Panel, bars: Bars, start: str, end: str,
              cost_multiple: float = 1.0, lag: int = 0,
-             cost: np.ndarray | None = None) -> pd.DataFrame:  # fmt: skip
+             cost: np.ndarray | None = None,
+             optimise: bool = True) -> pd.DataFrame:  # fmt: skip
     """Profit in each four hours, as a share of capital that is not compounded.
 
     Decided at an hour, traded at the average price of the next one. Idle cash earns nothing, and a
@@ -54,15 +95,16 @@ def backtest(forecast: np.ndarray, p: Panel, bars: Bars, start: str, end: str,
     """
     signal, cost = p.table(forecast), costs(p) if cost is None else cost
     price = execution_price(bars)[p.coins].reindex(p.times).to_numpy()
-    hours = (p.times[1] - p.times[0]) / pd.Timedelta(hours=1)
-    funding = bars.funding.reindex(columns=p.coins).reindex(p.times.normalize())
-    funding = np.nan_to_num(funding.to_numpy() * hours / 24)
+    funding = funding_paid(p, bars)
     first = p.times.searchsorted(pd.Timestamp(start))
     last = min(p.times.searchsorted(pd.Timestamp(end) + pd.Timedelta(days=1)), len(p.times) - 1)
     held, rows = np.zeros(len(p.coins)), []
     for t in range(first, last):
         priced = np.isfinite(price[t])
-        wanted = next_positions(held, signal[t - lag], p, t)
+        if optimise:
+            wanted = optimal_positions(held, signal[t - lag], p, t, cost[t])
+        else:
+            wanted = next_positions(held, signal[t - lag], p, t)
         trade = np.where(priced, wanted - held, 0.0)
         held = held + trade
         paid = cost_multiple * np.abs(trade) @ cost[t]

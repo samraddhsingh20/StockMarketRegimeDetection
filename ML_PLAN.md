@@ -51,3 +51,19 @@ By year: 0.62, 1.81 and -1.31. At double cost -1.62, at costs of 6, 8 and 10 bas
 **Where the money went, a year.** Price moves earned 50% of capital. Trading cost 27% and funding 17.5%. In development funding had cost 1%.
 
 The first attempt ran out of memory before it printed anything. The feature code then dropped coins that never enter the universe, with identical features.
+
+# Second version
+
+Written on 29 December 2026, after the first test and before this version was run on any day from 2024 on.
+
+**This is a second look, not a clean test.** The first test showed what went wrong in 2024 to 2026, and that is why these changes were made. The settings were chosen only on data to 2023. A good result on 2024 to 2026 is encouraging and no more. The clean test is the live paper trading from its first day.
+
+**Three changes**
+
+1. The label is the return after funding, so the model learns what holding a future costs.
+2. An optimiser replaces the fixed 15% step. It picks the positions with the best expected profit after risk and trading costs, with zero net dollars and zero beta. A forecast must be worth four times the cost of acting on it. Risk aversion 60.
+3. Only crypto. The bars held 112 contracts that the crypto list does not, nearly all of them futures on shares, funds and metals listed in 2026.
+
+**Development, July 2021 to December 2023:** Sharpe 4.28 and 3.21 from 28-day profits, 50% a year, worst fall 6%. By year 8.0, 3.3 and 2.6. At double cost 1.71, four hours later 3.08. The linear model with the same optimiser had 0.96. Fourteen settings of the optimiser were tried. The nine at the same costs with a risk aversion of 20 to 120 and a penalty of 3 to 5 had 3.8 to 5.0, and the middle was taken, not the best.
+
+**What would count as good on 2024 to 2026:** a Sharpe above 2 from daily and from 28-day profits, a 95% interval above zero, and a lead over the linear model with an interval above zero.

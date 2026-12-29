@@ -1,4 +1,4 @@
-"""The single test in ML_PLAN.md: 1 January 2024 to 25 December 2026.
+"""The single test of the first version in ML_PLAN.md: 1 January 2024 to 25 December 2026.
 
 Usage: python scripts/ml_test.py DATA_DIR FORECASTS_DIR     (forecasts are kept for later checks)
 """
@@ -36,20 +36,28 @@ if __name__ == "__main__":
     bars, folder = load(Path(sys.argv[1])), Path(sys.argv[2])
     folder.mkdir(parents=True, exist_ok=True)
     p = panel(bars)
-    y = labels(p, bars)
+    y = labels(p, bars, funding=False)
     forecasts = {
         TREES: kept(folder, "trees", lambda: walk_forward(p, y, START, END, Trees)),
         LINEAR: kept(folder, "linear", lambda: walk_forward(p, y, START, END, Ridge)),
     } | baselines(p)
-    main = {name: pf.backtest(f, p, bars, START, END) for name, f in forecasts.items()}
+    main = {
+        name: pf.backtest(f, p, bars, START, END, optimise=False) for name, f in forecasts.items()
+    }
     runs = {(name, "headline"): b for name, b in main.items()}
     f, cheap = forecasts[TREES], np.where(p.rank <= 10, 6e-4, np.where(p.rank <= 40, 8e-4, 1e-3))
-    runs[TREES, "double cost"] = pf.backtest(f, p, bars, START, END, cost_multiple=2.0)
-    runs[TREES, "costs of 6, 8 and 10"] = pf.backtest(f, p, bars, START, END, cost=cheap)
-    runs[TREES, "four hours later"] = pf.backtest(f, p, bars, START, END, lag=1)
+    runs[TREES, "double cost"] = pf.backtest(
+        f, p, bars, START, END, optimise=False, cost_multiple=2.0
+    )
+    runs[TREES, "costs of 6, 8 and 10"] = pf.backtest(
+        f, p, bars, START, END, optimise=False, cost=cheap
+    )
+    runs[TREES, "four hours later"] = pf.backtest(f, p, bars, START, END, optimise=False, lag=1)
     for n in (50, 20):
         fewer = replace(p, tradable=p.tradable & (p.rank <= n))
-        runs[TREES, f"{n} most traded coins"] = pf.backtest(f, fewer, bars, START, END)
+        runs[TREES, f"{n} most traded coins"] = pf.backtest(
+            f, fewer, bars, START, END, optimise=False
+        )
     for name in (TREES, LINEAR):
         for year in ("2024", "2025", "2026"):
             runs[name, year] = main[name].loc[year]

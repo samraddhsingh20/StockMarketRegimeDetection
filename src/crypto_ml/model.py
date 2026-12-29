@@ -23,15 +23,30 @@ def execution_price(bars: Bars) -> pd.DataFrame:
     return (bars.open + bars.high + bars.low + bars.close).shift(-1) / 4
 
 
-def labels(p: Panel, bars: Bars, horizon: int = HORIZON) -> np.ndarray:
-    """Return over the horizon in units of the coin's own volatility, minus the average coin's."""
+def labels(p: Panel, bars: Bars, horizon: int = HORIZON, funding: bool = True) -> np.ndarray:
+    """Return over the horizon in units of the coin's own volatility, minus the average coin's.
+
+    With `funding`, it is the return of someone who holds the future: funding paid is taken off.
+    """
     price = np.log(execution_price(bars)[p.coins])
-    ahead = (price.shift(-horizon) - price).reindex(p.times).to_numpy()
+    ahead = (price.shift(-horizon) - price).reindex(p.times).to_numpy(copy=True)
+    if funding:
+        step = (p.times[1] - p.times[0]) / pd.Timedelta(hours=1)
+        steps = int(horizon / step)
+        total = np.vstack([np.zeros(len(p.coins)), funding_paid(p, bars).cumsum(0)])
+        ahead[:-steps] -= total[steps:-1] - total[: -steps - 1]
     y = np.where(p.tradable, ahead / (p.volatility * np.sqrt(horizon / 24)), np.nan)
     with np.errstate(invalid="ignore"):
         known = np.isfinite(y)
         average = np.where(known, y, 0).sum(1) / np.maximum(known.sum(1), 1)
     return np.clip(y - average[:, None], -5, 5)[p.time, p.coin]
+
+
+def funding_paid(p: Panel, bars: Bars) -> np.ndarray:
+    """Funding a long pays between one decision and the next. The day's total is spread evenly."""
+    step = (p.times[1] - p.times[0]) / pd.Timedelta(hours=1)
+    daily = bars.funding.reindex(index=p.times.normalize(), columns=p.coins)
+    return np.nan_to_num(daily.to_numpy() * step / 24)
 
 
 class Trees:

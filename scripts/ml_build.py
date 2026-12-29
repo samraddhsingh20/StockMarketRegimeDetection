@@ -51,13 +51,15 @@ if __name__ == "__main__":
         )
         coins = dict(r for r in work if r)
     hours = pd.date_range(first, last, freq="h")[1:]
-    for field in FIELDS:
-        table = pd.DataFrame({c: d[field] for c, d in coins.items()}).reindex(hours)
-        table.to_parquet(out / f"{field}.parquet")
     years = range(pd.Timestamp(first).year, (pd.Timestamp(last) - pd.Timedelta(days=1)).year + 1)
     d = pd.concat([pd.read_parquet(daily / f"daily_{y}.parquet") for y in years], ignore_index=True)
     d["date"], d["coin"] = pd.to_datetime(d["date"]), d["symbol"].str.removesuffix("USDT")
     d = d[d["date"] < pd.Timestamp(last)]
     paid = d.pivot_table(index="date", columns="coin", values="funding_sum")
-    paid.reindex(columns=list(coins)).to_parquet(out / "funding.parquet")
+    # The daily source lists only crypto. Futures on shares, funds and metals are not in it.
+    coins = {c: d for c, d in coins.items() if c in paid}
+    paid[list(coins)].to_parquet(out / "funding.parquet")
+    for field in FIELDS:
+        table = pd.DataFrame({c: d[field] for c, d in coins.items()}).reindex(hours)
+        table.to_parquet(out / f"{field}.parquet")
     print(len(coins), "coins,", len(hours), "hours")
