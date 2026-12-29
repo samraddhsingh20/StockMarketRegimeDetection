@@ -55,7 +55,7 @@ were then [committed](MOMENTUM_PLAN.md) before any strategy return after 1999 wa
 
 **Limits**
 
-- **The ideas are not new.** [Trend following](https://doi.org/10.1016/j.jfineco.2011.11.003) and [carry](https://doi.org/10.1016/j.jfineco.2017.11.002) are published, and were known to have worked over much of this period.
+- **The ideas are not new.** [Trend following](https://ideas.repec.org/a/eee/jfinec/v104y2012i2p228-250.html) and [carry](https://www.nber.org/papers/w19325) are published, and were known to have worked over much of this period.
   So the choice of ideas was not blind, even though the rule was fixed before the test.
 - It has been weaker lately: 0.54 since 2020, below the simple trend rule. Carry lost money in those years.
 - The stricter interval for a seventh test includes zero for both leads: -0.12 to +1.53 against the S&P 500, -0.11 to +0.59 against trend.
@@ -64,7 +64,7 @@ were then [committed](MOMENTUM_PLAN.md) before any strategy return after 1999 wa
 
 # Earlier strategies
 
-The strategies below came first and are kept as they were. The version before the futures strategy is tagged `momentum-version`.
+The strategies below came first and are kept as they were. The repository before the futures strategy is at commit [b161ae1](https://github.com/samraddhsingh20/StockMarketRegimeDetection/tree/b161ae1).
 
 A Gaussian HMM also labels each trading day as calm or stressed, and a strategy holds SPY in calm regimes and Treasury bills in stressed ones. Another
 uses regimes to size the **momentum factor**: buy past winners, short past losers, and hold less when the model expects a momentum crash.
