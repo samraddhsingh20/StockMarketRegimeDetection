@@ -1,0 +1,5 @@
+against,strategy_low_95,strategy_high_95,gap_95,gap_low_95,gap_high_95,strategy_low_strict,strategy_high_strict,gap_strict,gap_low_strict,gap_high_strict
+Hold every coin,-0.969,2.13,0.886,-0.587,2.316,-1.492,2.624,0.886,-1.258,2.915
+Hold bitcoin,-0.969,2.13,0.484,-0.936,1.79,-1.492,2.624,0.484,-1.502,2.268
+Fixed weights,-0.969,2.13,-0.644,-1.323,-0.01,-1.492,2.624,-0.644,-1.691,0.243
+"Fixed weights, no HMM at all",-0.969,2.13,-0.854,-1.598,-0.108,-1.492,2.624,-0.854,-1.862,0.178
