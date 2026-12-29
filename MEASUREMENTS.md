@@ -187,6 +187,20 @@ states something else. CI runs it on every push.
 | Funding, 95% interval | -0.76 to 4.83 | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
 | Funding, lead over the rule without the HMM | +1.86, interval -0.45 to +3.15 | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
 | Funding, without its best 60 days | made nothing | `funding_checks.py` |
+| Crypto, Regime-weighted | | 0.64 | 8.9% | 20% | | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |
+| Crypto, Fixed weights, no HMM at all | | **1.50** | **25.6%** | **19%** | | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |
+| Crypto, Hold every coin | | -0.24 | -4.3% | 23% | | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |
+| Crypto, Hold bitcoin | | 0.16 | -7.0% | 74% | | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |
+| Crypto, only relative | | 1.57 | | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |
+| Crypto, only carry | | 0.40 | | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |
+| Crypto, only low_vol | | 0.61 | | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |
+| Crypto, only regime | | 0.18 | | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |
+| Crypto, both HMMs against none | -0.85, 95% interval -1.60 to -0.11 | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |
+| Crypto, 50 other coins | Sharpe 0.49, interval -0.83 to 1.68 | `crypto_next50.py`, run once |
+| Crypto, interval with no HMM | -0.13 to 3.14 | `crypto_next50.py` |
+| Crypto, no HMM, double cost | from 1.50 to 1.04 | after the test |
+| Crypto, no HMM, triple cost | at three times to 0.59 | after the test |
+| Crypto, no HMM, two days later | a Sharpe of 1.57 | after the test |
 | Futures versions compared | 62 versions | `futures_develop.py` |
 | Versions compared before the futures study | 740 | Rows of the version tables |
 | Versions compared in all studies | 802 | Rows of the version tables |

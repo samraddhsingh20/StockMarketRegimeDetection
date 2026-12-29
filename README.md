@@ -63,6 +63,14 @@ were then [committed](MOMENTUM_PLAN.md) before any strategy return after 1999 wa
 - 68 markets in whole contracts need a large account. Rounding to whole contracts, margin and market impact are not modelled.
 - The list of markets comes from one trader's files today, so delisted markets may be missing.
 
+## Crypto futures: research to paper trading (rounds 10 and 11)
+
+A long and short portfolio of the 30 most traded crypto futures, taken from research to simulated trading on live prices. Full write-up: **[CRYPTO.md](CRYPTO.md)**.
+
+- The regime-weighted entry **missed its mark**: Sharpe 0.64 after costs, January 2024 to December 2026.
+- The same portfolio with no HMM got 1.50, but it was a comparison there and not the entry. On 50 other coins it got 0.49.
+- Both now trade simulated money on live prices, side by side.
+
 ## Hedged funding income (round 9)
 
 **The trade.** Buyers of crypto perpetual futures often pay sellers a "funding" fee. Buying the coin and shorting the same amount of its perpetual earns the fee with almost no price risk.

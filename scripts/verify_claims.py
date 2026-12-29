@@ -418,6 +418,44 @@ def main() -> int:
     rest = after[("Regimes + coin funding", "without its best 60 days in a row")]
     claim("Funding, without its best 60 days", "made nothing",
           "made nothing" if rest <= 0 else f"made {rest:.1f}%", "`funding_checks.py`")
+    coin = pd.read_csv(R / "crypto_test.csv", index_col=0)
+    how = "`crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once"
+    for name, said in {
+        "Regime-weighted": "| 0.64 | 8.9% | 20% |",
+        "Fixed weights, no HMM at all": "| **1.50** | **25.6%** | **19%** |",
+        "Hold every coin": "| -0.24 | -4.3% | 23% |",
+        "Hold bitcoin": "| 0.16 | -7.0% | 74% |",
+    }.items():
+        row = coin.loc[name]
+        fall = f"{-row['worst_fall_pct']:.0f}%"
+        cells = (f"{row['sharpe']:.2f}", f"{row['return_pct']:.1f}%", fall)
+        mark = "**" if "**" in said else ""
+        claim(f"Crypto, {name}", said,
+              "| " + " | ".join(f"{mark}{c}{mark}" for c in cells) + " |", how)
+    for name, said in {"relative": "1.57", "carry": "0.40", "low_vol": "0.61",
+                       "regime": "0.18"}.items():  # fmt: skip
+        claim(f"Crypto, only {name}", f"| {said} |",
+              f"| {coin.loc[f'Only {name}', 'sharpe']:.2f} |", how)
+    gap = pd.read_csv(R / "crypto_test_gaps.csv").set_index("against")
+    row = gap.loc["Fixed weights, no HMM at all"]
+    claim("Crypto, both HMMs against none", "-0.85, 95% interval -1.60 to -0.11",
+          f"{row['gap_95']:.2f}, 95% interval {row['gap_low_95']:.2f} to {row['gap_high_95']:.2f}",
+          how)
+    other = pd.read_csv(R / "crypto_next50.csv", index_col=0)
+    row = other.loc["Next 50 coins"]
+    claim("Crypto, 50 other coins", "Sharpe 0.49, interval -0.83 to 1.68",
+          f"Sharpe {row['sharpe']:.2f}, interval {row['low_95']:.2f} to {row['high_95']:.2f}",
+          "`crypto_next50.py`, run once")
+    row = other.loc["Top 30 coins (already seen)"]
+    claim("Crypto, interval with no HMM", "-0.13 to 3.14",
+          f"{row['low_95']:.2f} to {row['high_95']:.2f}", "`crypto_next50.py`")
+    more = pd.read_csv(R / "crypto_simple_checks.csv", index_col=0)["sharpe"]
+    claim("Crypto, no HMM, double cost", "from 1.50 to 1.04",
+          f"from {more['headline']:.2f} to {more['2x cost']:.2f}", "after the test")
+    claim("Crypto, no HMM, triple cost", "at three times to 0.59",
+          f"at three times to {more['3x cost']:.2f}", "after the test")
+    claim("Crypto, no HMM, two days later", "a Sharpe of 1.57",
+          f"a Sharpe of {more['two days later']:.2f}", "after the test")
     tried = len(pd.read_csv(R / "futures_versions.csv"))
     claim("Futures versions compared", "62 versions", f"{tried} versions", "`futures_develop.py`")
 
@@ -431,7 +469,7 @@ def main() -> int:
     claim("Versions compared in all studies", "802", str(developed + tried),
           "Rows of the version tables")
 
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "README.md").read_text() + (ROOT / "CRYPTO.md").read_text()
     bad = [
         f"{name}: stated {said}, measured {got}"
         for name, said, got, _ in rows

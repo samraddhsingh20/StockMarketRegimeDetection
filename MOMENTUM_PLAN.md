@@ -368,3 +368,12 @@ Written and committed before the coins below were looked at after 2023.
 **Pass mark.** Sharpe after costs above zero with a 95% interval above zero. The rule goes into paper trading either way, on the top 30 coins, and the plan says which result it had.
 
 **Expectation.** Positive, near 0.7. Three years are too few for that to be significant.
+
+## Outcome of round 11 (added after it)
+
+Coins ranked 31 to 80, January 2024 to 26 December 2026: Sharpe after costs **0.49**, 95% interval -0.83 to 1.68. **The mark is not met.** The result is positive but could be chance. It is 1.19 before costs, 0.26 at 20 basis points a trade and -0.21 at 30.
+Its daily profits have a correlation of 0.33 with the top 30 coins. Relative strength alone made nothing after costs here (0.09), so the edge on smaller coins is mostly in carry and low volatility.
+
+**What goes into paper trading.** Two books on live prices: `simple`, with no HMM, and `regime`, with both HMMs. The second failed, and runs so that the comparison goes on with prices nobody has seen. No rule changes from here.
+
+**What would count as success.** After one year of paper trading, the simple book is judged on its Sharpe after real order-book costs. One year is short: even a true Sharpe of 1.0 has about a one in six chance of a losing year.
