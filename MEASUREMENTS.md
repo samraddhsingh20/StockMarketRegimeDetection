@@ -183,6 +183,9 @@ states something else. CI runs it on every push.
 | Funding, Regimes + coin funding | **2.45** | 0.54 | 1.2% | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
 | Funding, Coin funding, no HMM | 0.58 | -0.53 | 0.6% | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
 | Funding, Always on | -5.50 | -7.05 | -5.8% | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
+| Funding gaps, HMM and average | 1.40 | 0.56 | 1.2% | `gaps_test.py`, Binance against Hyperliquid, January 2024 to July 2026, run once |
+| Funding gaps, Average, no HMM | 2.16 | 0.85 | 1.9% | `gaps_test.py`, Binance against Hyperliquid, January 2024 to July 2026, run once |
+| Funding, Sharpe from 28-day profits | the 2.45 is 0.74 | `funding_test_daily.csv`, 28-day blocks counted back from the last day |
 | Funding, days with a position | 12% of days | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
 | Funding, 95% interval | -0.76 to 4.83 | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
 | Funding, lead over the rule without the HMM | +1.86, interval -0.45 to +3.15 | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
