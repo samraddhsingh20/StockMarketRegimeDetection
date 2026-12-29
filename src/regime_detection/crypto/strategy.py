@@ -58,11 +58,15 @@ def volatility(returns: pd.DataFrame) -> pd.DataFrame:
     return span.std().clip(lower=VOL_FLOOR)
 
 
-def universe(market: Market, size: int = UNIVERSE) -> pd.DataFrame:
-    """The most traded coins of the past month that have traded for at least 60 days."""
+def universe(market: Market, size: int = UNIVERSE, skip: int = 0) -> pd.DataFrame:
+    """The most traded coins of the past month that have traded for at least 60 days.
+
+    `skip` leaves out the largest coins, to try the rule on the ones after them.
+    """
     typical = market.volume.rolling(VOLUME_DAYS, min_periods=20).median()
     traded = market.returns.notna()
-    top = typical.rank(axis=1, ascending=False) <= size
+    rank = typical.rank(axis=1, ascending=False)
+    top = (rank > skip) & (rank <= skip + size)
     return top & (typical > MIN_VOLUME) & (traded.cumsum() >= MIN_AGE) & traded
 
 
@@ -210,18 +214,22 @@ def sleeve(signal: pd.DataFrame, returns: pd.DataFrame, held: pd.DataFrame) -> p
     return size.mul((0.01 / risk).clip(upper=6), axis=0).fillna(0.0)
 
 
-def sleeves(market: Market, models: Models) -> dict[str, pd.DataFrame]:
-    returns, held = market.returns, universe(market)
+def sleeves(
+    market: Market, models: Models | None, held: pd.DataFrame | None = None
+) -> dict[str, pd.DataFrame]:
+    """The four signals as positions. Without models the market-regime signal is left out."""
+    returns, held = market.returns, universe(market) if held is None else held
     strength = sum(range_position(market.close, n) for n in RANGES) / len(RANGES)
     strength = strength.where(held)
-    state = regime_signal(market, models).where(held).mean(axis=1)
     funding = market.funding.fillna(0.0).rolling(7).mean()
     signals = {
         "relative": strength.sub(strength.mean(axis=1), axis=0),
-        "regime": held.astype(float).mul(state, axis=0),
         "carry": ranked(-funding, held),
         "low_vol": ranked(-volatility(returns), held),
     }
+    if models is not None:
+        state = regime_signal(market, models).where(held).mean(axis=1)
+        signals["regime"] = held.astype(float).mul(state, axis=0)
     return {name: sleeve(s, returns, held) for name, s in signals.items()}
 
 
@@ -229,7 +237,7 @@ def combine(
     parts: dict[str, pd.DataFrame], returns: pd.DataFrame, weights: dict[str, float]
 ) -> pd.DataFrame:
     """Add the sleeves, aim at 15% yearly volatility, then apply the position limits."""
-    total = sum(parts[name] * w for name, w in weights.items() if w)
+    total = sum(parts[name] * w for name, w in weights.items() if w and name in parts)
     past = (total.shift(1) * returns).sum(axis=1)
     risk = past.ewm(span=45, min_periods=20).std().clip(lower=0.001) * np.sqrt(DAYS)
     total = total.mul(TARGET_VOL / risk, axis=0).clip(-MAX_COIN, MAX_COIN)
@@ -248,3 +256,11 @@ def target_weights(market: Market, models: Models) -> pd.DataFrame:
     """Wanted position in each coin as a share of equity, for every day."""
     parts = tilt(sleeves(market, models), stress_probability(market, models))
     return combine(parts, market.returns, WEIGHTS)
+
+
+def simple_weights(
+    market: Market, size: int = UNIVERSE, skip: int = 0, weights: dict[str, float] | None = None
+) -> pd.DataFrame:
+    """The same portfolio with no hidden Markov model: relative strength, carry, low volatility."""
+    parts = sleeves(market, None, universe(market, size, skip))
+    return combine(parts, market.returns, weights or WEIGHTS)

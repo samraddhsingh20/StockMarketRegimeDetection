@@ -338,3 +338,33 @@ Written and committed before any price signal was computed on data after 2023.
 **Expectation.** A lower Sharpe than in development, perhaps 1.0 to 1.5. The HMM's own part will probably not be significant over three years.
 
 **Whatever happens, it is reported.**
+
+## Outcome of round 10 (added after it)
+
+Sharpe after costs, January 2024 to 26 December 2026: **0.64** for the regime-weighted portfolio. 1.29 with fixed weights, 1.50 with no HMM at all, -0.24 for holding every coin, 0.16 for holding bitcoin.
+
+| Pass mark | Result | Met? |
+|---|---|---|
+| Sharpe of at least 1.5 | 0.64 | No |
+| 95% interval above zero | -0.97 to 2.13 | No |
+| Beats holding every coin | +0.89, interval -0.59 to +2.32 | No |
+| The calm or stressed HMM is credited | -0.64, interval -1.32 to -0.01 | **No, it did harm** |
+| The two HMMs together are credited | -0.85, interval -1.60 to -0.11 | **No, they did harm** |
+
+**Why it failed.** In development relative strength made twice as much per unit of risk in calm markets as in stressed ones. After 2023 it did as well in both (1.46 calm, 1.64 stressed). The tilt cut it at the wrong times. The pattern it was built on was chance.
+
+A separate implementation from the raw files gave 1.52 for the version with no HMM, with daily returns correlated 0.999.
+
+# Round 11: is the version without an HMM real?
+
+Written and committed before the coins below were looked at after 2023.
+
+**Why.** The version with no HMM scored 1.50 in round 10, but it was a comparison there and not the entry. Choosing it now is choosing with hindsight. It needs evidence from data no test has used.
+
+**The test.** The same rule and settings on the **50 coins ranked 31 to 80 by volume**, January 2024 to 26 December 2026. No round has read them after 2023. The years are the same, but the coins are not, and in development the two sets of daily profits had a correlation of only 0.37. Costs are 15 basis points a trade, as before for coins of this size. 20 and 30 are also reported.
+
+**Development, February 2021 to December 2023:** Sharpe 0.97 on these coins, 0.68 at 20 basis points. 12 more runs, so about 1,127 in total.
+
+**Pass mark.** Sharpe after costs above zero with a 95% interval above zero. The rule goes into paper trading either way, on the top 30 coins, and the plan says which result it had.
+
+**Expectation.** Positive, near 0.7. Three years are too few for that to be significant.
