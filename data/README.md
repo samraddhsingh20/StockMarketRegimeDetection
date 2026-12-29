@@ -76,3 +76,6 @@ Round 7 reads 27 commodity futures from `data/futures` in [pysystemtrade](https:
 (GPL-3 licence). `scripts/build_commodities.py` lists the contracts and turns prices into returns. The daily results are in `reports/momentum_daily_commodity.csv`.
 
 Round 8 reads 68 futures markets from the same files and commit, listed in `scripts/build_futures.py`. Its daily results are in `reports/futures_daily.csv`.
+
+Round 9 reads two public Hugging Face datasets at the revisions given in `scripts/build_funding.py`: daily perpetual futures from `takashi-doyle/binance-futures-daily-every-coin` (CC-BY-4.0)
+and hourly coin prices from `attendantelectro/binance-spot-hourly-265` (CDLA-Sharing-1.0). The prices are not copied here. Its daily results are in `reports/funding_test_daily.csv`.

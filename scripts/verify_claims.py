@@ -394,6 +394,30 @@ def main() -> int:
           f"{fact['winning_quarters_of_those_10']:.0f} of the S&P 500's 10", how)
     claim("Futures, correlation with the S&P 500", "S&P 500 is -0.12",
           f"S&P 500 is {fact['correlation_with_sp500']:.2f}", how)
+    fund = pd.read_csv(R / "funding_test.csv").set_index(["rule", "case"])
+    how = "`funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once"
+    for name, said in {
+        "Regimes + coin funding": "**2.45** | 0.54 | 1.2%",
+        "Coin funding, no HMM": "0.58 | -0.53 | 0.6%",
+        "Always on": "-5.50 | -7.05 | -5.8%",
+    }.items():
+        head, double = fund.loc[(name, "headline")], fund.loc[(name, "double cost")]
+        main = f"{head['sharpe']:.2f}"
+        main = f"**{main}**" if name.startswith("Regimes") else main
+        claim(f"Funding, {name}", said,
+              f"{main} | {double['sharpe']:.2f} | {head['return_pct']:.1f}%", how)
+    invested = fund.loc[("Regimes + coin funding", "headline"), "days_invested_pct"]
+    claim("Funding, days with a position", "12% of days", f"{invested:.0f}% of days", how)
+    gap = pd.read_csv(R / "funding_test_gaps.csv").set_index("against")
+    row = gap.loc["Coin funding, no HMM"]
+    claim("Funding, 95% interval", "-0.76 to 4.83",
+          f"{row['strategy_low_95']:.2f} to {row['strategy_high_95']:.2f}", how)
+    claim("Funding, lead over the rule without the HMM", "+1.86, interval -0.45 to +3.15",
+          f"{row['gap']:+.2f}, interval {row['gap_low_95']:+.2f} to {row['gap_high_95']:+.2f}", how)
+    after = pd.read_csv(R / "funding_checks.csv").set_index(["rule", "check"])["total_profit_pct"]
+    rest = after[("Regimes + coin funding", "without its best 60 days in a row")]
+    claim("Funding, without its best 60 days", "made nothing",
+          "made nothing" if rest <= 0 else f"made {rest:.1f}%", "`funding_checks.py`")
     tried = len(pd.read_csv(R / "futures_versions.csv"))
     claim("Futures versions compared", "62 versions", f"{tried} versions", "`futures_develop.py`")
 

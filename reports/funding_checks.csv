@@ -1,0 +1,15 @@
+rule,check,sharpe,total_profit_pct
+Regimes + coin funding,10 bps a trade,3.599,4.653
+Regimes + coin funding,15 bps a trade,3.026,4.044
+Regimes + coin funding,20 bps a trade,2.447,3.435
+Regimes + coin funding,25 bps a trade,1.894,2.825
+Regimes + coin funding,30 bps a trade,1.389,2.216
+Regimes + coin funding,40 bps a trade,0.541,0.998
+Regimes + coin funding,without its best 60 days in a row,-0.054,-0.046
+"Coin funding, no HMM",10 bps a trade,1.174,3.168
+"Coin funding, no HMM",15 bps a trade,0.877,2.381
+"Coin funding, no HMM",20 bps a trade,0.582,1.595
+"Coin funding, no HMM",25 bps a trade,0.292,0.808
+"Coin funding, no HMM",30 bps a trade,0.007,0.021
+"Coin funding, no HMM",40 bps a trade,-0.534,-1.553
+"Coin funding, no HMM",without its best 60 days in a row,-0.889,-2.163

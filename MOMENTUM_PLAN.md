@@ -280,3 +280,19 @@ Also reported at double cost and one day later. A coin with no price for four da
 **Expectation.** Positive, with a lower Sharpe than in development. The market switch barely changed the coin rule in development (4.25 against 4.28, and 2.4 against 2.3 at double cost), so mark 4 will probably be missed.
 
 **Whatever happens, it is reported.**
+
+## Outcome of round 9 (added after it)
+
+Sharpe after costs and above cash, January 2024 to September 2026: **2.45** for regimes plus coin funding, 0.58 for the same rule without the HMM, -5.50 for holding the hedged position all the time.
+
+| Pass mark | Result | Met? |
+|---|---|---|
+| Sharpe of at least 1.5 | 2.45 | **Yes** |
+| 95% interval above zero | -0.76 to 4.83. The 99.4% interval is -1.42 to 5.77 | No |
+| Beats always on | +7.95, interval +5.40 to +11.91 | **Yes** |
+| The HMM is credited | +1.86, interval -0.45 to +3.15 | No |
+
+**The evidence is thin.** The rule held positions on 12% of days and made 3.4% above cash in total. Without its best 60 days in a row, in early 2024, it made nothing. It has held nothing since January 2025.
+At 30 basis points a trade the Sharpe is 1.39, and at double cost 0.54.
+
+The first run printed empty intervals, because some resamples hold only idle days and their Sharpe is undefined. They now count as zero. Nothing else changed. A separate implementation from the raw files gave 2.447 as well.
