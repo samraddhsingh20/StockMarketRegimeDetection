@@ -175,6 +175,7 @@ states something else. CI runs it on every push.
 | Futures by period, Regimes + carry | 1.37 | 0.89 | 0.54 | `futures_test.py` |
 | Futures by period, Simple trend rule | 1.06 | 0.59 | 0.64 | `futures_test.py` |
 | Futures by period, Buy and hold S&P 500 | -0.09 | 0.86 | 0.62 | `futures_test.py` |
+| Futures since January 2010, against the S&P 500 | 0.77 against 0.76 | `futures_daily.csv`, after the test |
 | Futures, yearly return at 10% volatility | 10.5% a year | `futures_checks.py`, after the test |
 | Futures, losing years | 4 of 24 full years | `futures_checks.py`, after the test |
 | Futures, worst S&P 500 quarters | 8 of the S&P 500's 10 | `futures_checks.py`, after the test |

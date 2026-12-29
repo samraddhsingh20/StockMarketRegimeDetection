@@ -381,6 +381,10 @@ def main() -> int:
                        stocks: "-0.09 | 0.86 | 0.62"}.items():
         claim(f"Futures by period, {name}", said,
               " | ".join(f"{v:.2f}" for v in spans.loc[name].iloc[1:]), "`futures_test.py`")
+    recent = pd.read_csv(R / "futures_daily.csv", index_col=0).loc["2010":]
+    level = [recent[n].mean() / recent[n].std() * 252**0.5 for n in (ours, stocks)]
+    claim("Futures since January 2010, against the S&P 500", "0.77 against 0.76",
+          f"{level[0]:.2f} against {level[1]:.2f}", "`futures_daily.csv`, after the test")
     fact = pd.read_csv(R / "futures_facts.csv", index_col=0)["value"]
     claim("Futures, yearly return at 10% volatility", "10.5% a year",
           f"{fact['return_per_year_at_10pct_vol']:.1%} a year", how)
