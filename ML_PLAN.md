@@ -1,0 +1,37 @@
+# Machine learning on crypto futures: the plan, written before the test
+
+Written on 29 December 2026. No intraday price from 2024 onwards has been used in this study.
+
+**The question.** Can a model rank coins by their next 24 hours well enough to pay for trading, long the best and short the worst, with no exposure to the market?
+
+**Data.** 15-minute bars of every Binance USDT perpetual future since 2020, including contracts that have ended, and the funding each one paid. Prices were checked against a second source: daily closes match exactly.
+
+**The rule** (`src/crypto_ml`)
+
+- Every four hours, the 100 most traded coins over the past 30 days with at least 30 days of history.
+- 50 features per coin from returns, position in the range, volume, buying pressure, volatility and funding, each also as a rank among the coins, plus eight that describe the market and the time.
+- Boosted trees (LightGBM, 300 trees, two seeds) forecast the next 24 hours' return against the other coins, in units of the coin's volatility. Fitted on all earlier data, refitted every three months, with a gap of 32 hours between the last label's start and the first forecast.
+- Positions follow the forecast divided by volatility, with zero net dollars and zero beta. At most 5% in a coin, and longs plus shorts equal capital, so there is no borrowing.
+- 15% of the way to the target is traded each time, at the average price of the following hour.
+
+**Costs.** 7 basis points a trade for the five most traded coins, 10 for the next fifteen, 15 for the rest. These are the costs of the earlier crypto study. The paper trader has measured 6 to 8 on live order books. Funding is paid and received.
+
+**Development, July 2021 to December 2023, walk-forward** (not a result): Sharpe 2.86 after costs, 2.36 from 28-day profits, 28% a year. By year 5.9, 2.0 and 1.7. A linear model on the same features had -0.31. The best of four simple rules had 0.07.
+
+**Tried on the way:** about 25 models and 125 backtests, all on data to 2023: horizons of 4 to 72 hours, deeper and longer trees, forgetting old data, averaging horizons, hourly trading, a market-hedged label, a neural network, and trading speeds. Net Sharpe was positive for nearly every version of the trees at normal trading speeds. With the earlier studies in this repository that is about 1,550 versions. An early version also used Binance's record of who started each trade. It did better, about 3.3, and was dropped because the live feed has no such record.
+
+**Test, once.** 1 January 2024 to 25 December 2026.
+
+**Pass marks**
+
+1. Sharpe after costs above 2, from daily profits and also from 28-day profits.
+2. The Sharpe's 95% interval is above zero, and so is a 99.58% interval, because this is the twelfth single-shot test in this repository.
+3. Beats the linear model on the same features, with a 95% interval above zero for the difference.
+
+**Also reported:** each year, double cost, costs of 6, 8 and 10 basis points, four hours later, only the 50 and 20 most traded coins, and the simple rules.
+
+**Known limits, stated in advance.** The yearly Sharpe falls through development, so the edge is fading and the test may be well below 2.86. It is sensitive to cost and to speed: in development it had 1.37 at double a cheaper cost, and 2.39 against 3.76 when four hours late. The daily prices of 2024 to 2026 were used by earlier studies here with other rules, but never at this horizon and never with this model.
+
+**Expectation.** A Sharpe between 0.5 and 2.5.
+
+**Whatever happens, it is reported.**
