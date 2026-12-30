@@ -1,14 +1,14 @@
 # Machine learning crypto strategy, paper trading
 
-Updated 30 December 2026, 13:37 UTC. Live Hyperliquid prices, simulated money.
+Updated 30 December 2026, 17:38 UTC. Live Hyperliquid prices, simulated money.
 
 | | |
 |---|---|
-| Equity | $99,994 from $100,000 |
-| Return | -0.01% |
-| Running since | 29 December 2026, 20:00 UTC, 3 decisions |
-| Trades | 14, at an average cost of 8.1 basis points |
-| Longs and shorts | 4% and 4% |
+| Equity | $99,985 from $100,000 |
+| Return | -0.02% |
+| Running since | 29 December 2026, 20:00 UTC, 4 decisions |
+| Trades | 16, at an average cost of 8.0 basis points |
+| Longs and shorts | 5% and 5% |
 | Status | running |
 
 ## Positions
@@ -17,13 +17,13 @@ Updated 30 December 2026, 13:37 UTC. Live Hyperliquid prices, simulated money.
 |---|---|
 | ZEC | +1.01% |
 | AAVE | +0.95% |
-| SOL | +0.69% |
-| VVV | +0.50% |
-| ENA | +0.50% |
+| SOL | +0.68% |
+| ENA | +0.49% |
+| VVV | +0.49% |
 | XTEN | +0.49% |
-| STRK | +0.16% |
+| STRK | +0.40% |
 | MEGA | -0.19% |
-| LIT | -0.47% |
-| HYPE | -0.52% |
-| CHIP | -0.57% |
-| TAO | -2.59% |
+| LIT | -0.49% |
+| HYPE | -0.51% |
+| CHIP | -0.56% |
+| TAO | -2.88% |
