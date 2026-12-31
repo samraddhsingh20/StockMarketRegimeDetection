@@ -1,0 +1,3 @@
+profit,alpha_pct,alpha_t,r2,sharpe_left,beta_market,beta_momentum,beta_reversal,beta_funding,beta_volatility,beta_size,t_market,t_momentum,t_reversal,t_funding,t_volatility,t_size
+after costs,18.437,2.625,0.215,1.544,0.027,0.142,-0.063,0.03,-0.23,0.128,3.594,5.032,-2.241,0.809,-9.244,3.557
+before costs,24.813,3.527,0.215,2.081,0.027,0.142,-0.063,0.03,-0.23,0.127,3.616,5.019,-2.253,0.813,-9.249,3.535

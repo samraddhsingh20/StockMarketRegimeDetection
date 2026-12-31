@@ -3,7 +3,7 @@
 Hidden Markov models for markets, tested on data they never saw. The main strategy finds hidden **up and down spells** in 68 futures
 markets (shares, bonds, currencies, metals, energy and farm goods), and combines them with **carry**, the return a futures position earns if prices stay put.
 
-A newer project here trades crypto futures with **boosted trees** and a cost-aware optimiser, from research to live paper trading: see [CRYPTO_ML.md](CRYPTO_ML.md).
+A newer project here trades crypto futures with **boosted trees** and a cost-aware optimiser, from research to a C++ engine and live paper trading: see [CRYPTO_ML.md](CRYPTO_ML.md).
 
 **After trading costs, 2000 to March 2024, planned in advance and tested once:**
 

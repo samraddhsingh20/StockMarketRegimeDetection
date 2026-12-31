@@ -83,3 +83,10 @@ By year 1.59, 2.48 and 1.83. At costs of 6, 8 and 10 basis points 2.55, at doubl
 A second implementation agrees at 1.90. It took positions from a general convex solver and kept its own accounts from the raw bars. Twelve features recomputed with plain loops on 150 random rows matched.
 
 No setting was changed after this run.
+
+## Checks added on 31 December 2026
+
+Nothing about the strategy changed, and no setting was chosen from these. Results are in [CRYPTO_ML.md](CRYPTO_ML.md).
+
+- A C++ engine that sees one bar at a time took every decision again and agreed. It also showed that the research code sizes orders at the price they trade at. With sizes fixed at the decision, the Sharpe is 1.79 instead of 1.92.
+- Capacity, the deflated Sharpe ratio, known factors, and the pipeline retrained five times on shuffled labels.

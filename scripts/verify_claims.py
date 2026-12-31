@@ -5,6 +5,7 @@ Reads the files in reports/. Exits with an error if any stated number differs fr
 
 from __future__ import annotations
 
+import json
 import sys
 
 import numpy as np
@@ -454,6 +455,44 @@ def main() -> int:
     late = look.loc[(trees, "four hours later"), "sharpe"]
     claim("Machine learning, four hours late", "1.32 when four hours late",
           f"{late:.2f} when four hours late", how_ml)
+    engine = json.loads((R / "ml_engine.json").read_text())
+    runs, how = pd.read_csv(R / "ml_engine.csv").set_index("run"), "`ml_engine.py`"
+    row = runs.loc["C++ engine, sized at the decision"]
+    claim("C++ engine, sized at the decision", "1.79 | 1.65 | 24.1% | 15% |",
+          f"{row['sharpe']:.2f} | {row['sharpe_28_day']:.2f} | {row['return_pct']:.1f}% | "
+          f"{-row['worst_fall_pct']:.0f}% |", how)
+    ours, theirs = (runs.loc[k, "sharpe"]
+                    for k in ("C++ engine, sized at the trade price", "Python research code"))
+    claim("C++ engine, research sizing", "1.915 with the research sizing, against 1.916",
+          f"{ours:.3f} with the research sizing, against {theirs:.3f}", how)
+    claim("C++ engine, inputs that differ",
+          "6,540 decisions from January 2024 to December 2026, 2 of 69",
+          f"{engine['decisions']:,} decisions from January 2024 to December 2026, "
+          f"{engine['inputs_off']} of {engine['inputs'] / 1e6:.0f}", how)
+    claim("C++ engine, largest forecast gap", "0.00000007", f"{engine['worst_forecast']:.8f}", how)
+    stress, how = json.loads((R / "ml_stress.json").read_text()), "`ml_stress.py`"
+    after = pd.read_csv(R / "ml_factors.csv").set_index("profit").loc["after costs"]
+    claim("Known factors", "explain 21.5% of its daily swings. What is left earns 18.4% a year "
+          "after costs (t = 2.6)",
+          f"explain {after['r2'] * 100:.1f}% of its daily swings. What is left earns "
+          f"{after['alpha_pct']:.1f}% a year after costs (t = {after['alpha_t']:.1f})", how)
+    claim("Forecast skill", "0.050 on average (t = 10.1), above zero on 64% of days",
+          f"{stress['rank_correlation']:.3f} on average (t = {stress['rank_correlation_t']}), "
+          f"above zero on {stress['rank_correlation_days_pct']:.0f}% of days", how)
+    claim("Luck, best of 13", "0.99 expected", f"{stress['luck_sharpe_same_years']:.2f} expected",
+          how)
+    claim("Luck, chance of being real", "higher than that is 94%",
+          f"higher than that is {stress['chance_real_same_years'] * 100:.0f}%", how)
+    claim("Luck, best of every version", "luck alone would give 1.96",
+          f"luck alone would give {stress['luck_sharpe_all_versions']:.2f}", how)
+    size = pd.read_csv(R / "ml_capacity.csv").set_index("capital")["sharpe"]
+    claim("Capacity", "1.57 at $1 million, 1.32 at $3 million, 0.83 at $10 million",
+          f"{size[1e6]:.2f} at $1 million, {size[3e6]:.2f} at $3 million, "
+          f"{size[1e7]:.2f} at $10 million", how)
+    fake = pd.read_csv(R / "ml_placebo.csv")
+    claim("Placebo", "after costs is -2.46 to -1.06. Before costs it averages -0.07",
+          f"after costs is {fake['sharpe'].min():.2f} to {fake['sharpe'].max():.2f}. Before "
+          f"costs it averages {fake['sharpe_before_costs'].mean():.2f}", how)
     invested = fund.loc[("Regimes + coin funding", "headline"), "days_invested_pct"]
     claim("Funding, days with a position", "12% of days", f"{invested:.0f}% of days", how)
     gap = pd.read_csv(R / "funding_test_gaps.csv").set_index("against")

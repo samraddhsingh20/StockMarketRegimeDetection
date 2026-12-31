@@ -197,9 +197,20 @@ states something else. CI runs it on every push.
 | Machine learning, without the optimiser | the same forecasts have 0.75 | `ml_second.py`, January 2024 to December 2026, a second look |
 | Machine learning, months with a profit | 72% of months | `ml_second.py`, January 2024 to December 2026, a second look |
 | Machine learning, four hours late | 1.32 when four hours late | `ml_second.py`, January 2024 to December 2026, a second look |
-| Funding, days with a position | 12% of days | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
-| Funding, 95% interval | -0.76 to 4.83 | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
-| Funding, lead over the rule without the HMM | +1.86, interval -0.45 to +3.15 | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
+| C++ engine, sized at the decision | 1.79 | 1.65 | 24.1% | 15% | | `ml_engine.py` |
+| C++ engine, research sizing | 1.915 with the research sizing, against 1.916 | `ml_engine.py` |
+| C++ engine, inputs that differ | 6,540 decisions from January 2024 to December 2026, 2 of 69 | `ml_engine.py` |
+| C++ engine, largest forecast gap | 0.00000007 | `ml_engine.py` |
+| Known factors | explain 21.5% of its daily swings. What is left earns 18.4% a year after costs (t = 2.6) | `ml_stress.py` |
+| Forecast skill | 0.050 on average (t = 10.1), above zero on 64% of days | `ml_stress.py` |
+| Luck, best of 13 | 0.99 expected | `ml_stress.py` |
+| Luck, chance of being real | higher than that is 94% | `ml_stress.py` |
+| Luck, best of every version | luck alone would give 1.96 | `ml_stress.py` |
+| Capacity | 1.57 at $1 million, 1.32 at $3 million, 0.83 at $10 million | `ml_stress.py` |
+| Placebo | after costs is -2.46 to -1.06. Before costs it averages -0.07 | `ml_stress.py` |
+| Funding, days with a position | 12% of days | `ml_stress.py` |
+| Funding, 95% interval | -0.76 to 4.83 | `ml_stress.py` |
+| Funding, lead over the rule without the HMM | +1.86, interval -0.45 to +3.15 | `ml_stress.py` |
 | Funding, without its best 60 days | made nothing | `funding_checks.py` |
 | Crypto, Regime-weighted | | 0.64 | 8.9% | 20% | | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |
 | Crypto, Fixed weights, no HMM at all | | **1.50** | **25.6%** | **19%** | | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |
