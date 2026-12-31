@@ -184,7 +184,7 @@ QuickForest::QuickForest(const std::vector<std::string>& files, const std::vecto
   base_ = static_cast<float>(base);
   bins_.resize(2 * kSlots * inputs.size());
   answers_.resize(questions_.size());
-  numbers_.resize(kDepth * leaves.size());
+  numbers_.resize(kDepth * kBlock);
 }
 
 void QuickForest::predict_plainly(const float* inputs, float* out) {
@@ -289,25 +289,6 @@ void QuickForest::predict(const float* inputs, float* out) {
   }
 
   const std::size_t trees = nodes_.size() / kNodes;
-  const std::uint16_t* node = nodes_.data();
-  Mask* number = numbers_.data();
-  for (std::size_t t = 0; t < trees; ++t, node += kNodes, number += kDepth) {
-    const auto a = [&](std::size_t i) {
-      return _mm_load_si128(reinterpret_cast<const __m128i*>(&answers_[node[i]]));
-    };
-    const auto pick = [](__m128i b, __m128i no, __m128i yes) {
-      return _mm_ternarylogic_epi64(b, yes, no, 0xca);
-    };
-    const __m128i b0 = a(0), b1 = pick(b0, a(1), a(2));
-    const __m128i b2 = pick(b1, pick(b0, a(3), a(4)), pick(b0, a(5), a(6)));
-    const __m128i b3 = pick(b2, pick(b1, pick(b0, a(7), a(8)), pick(b0, a(9), a(10))),
-                            pick(b1, pick(b0, a(11), a(12)), pick(b0, a(13), a(14))));
-    _mm_store_si128(reinterpret_cast<__m128i*>(number), b0);
-    _mm_store_si128(reinterpret_cast<__m128i*>(number + 1), b1);
-    _mm_store_si128(reinterpret_cast<__m128i*>(number + 2), b2);
-    _mm_store_si128(reinterpret_cast<__m128i*>(number + 3), b3);
-  }
-
   // Two trees give eight masks. Turned on their side they are one byte a coin with two leaf
   // numbers: bytes are regrouped so that eight coins share a word, then each 8 by 8 block of bits
   // is transposed.
@@ -323,11 +304,29 @@ void QuickForest::predict(const float* inputs, float* out) {
   __m512 total[8];
   for (__m512& x : total) x = _mm512_set1_ps(base_);
   const std::uint8_t* leaf = leaves_.data();
-  number = numbers_.data();
+  const std::uint16_t* node = nodes_.data();
   for (std::size_t first = 0; first < trees; first += kBlock) {
+    const std::size_t last = std::min(first + kBlock, trees);
+    Mask* number = numbers_.data();
+    for (std::size_t t = first; t < last; ++t, node += kNodes, number += kDepth) {
+      const auto a = [&](std::size_t i) {
+        return _mm_load_si128(reinterpret_cast<const __m128i*>(&answers_[node[i]]));
+      };
+      const auto pick = [](__m128i b, __m128i no, __m128i yes) {
+        return _mm_ternarylogic_epi64(b, yes, no, 0xca);
+      };
+      const __m128i b0 = a(0), b1 = pick(b0, a(1), a(2));
+      const __m128i b2 = pick(b1, pick(b0, a(3), a(4)), pick(b0, a(5), a(6)));
+      const __m128i b3 = pick(b2, pick(b1, pick(b0, a(7), a(8)), pick(b0, a(9), a(10))),
+                              pick(b1, pick(b0, a(11), a(12)), pick(b0, a(13), a(14))));
+      _mm_store_si128(reinterpret_cast<__m128i*>(number), b0);
+      _mm_store_si128(reinterpret_cast<__m128i*>(number + 1), b1);
+      _mm_store_si128(reinterpret_cast<__m128i*>(number + 2), b2);
+      _mm_store_si128(reinterpret_cast<__m128i*>(number + 3), b3);
+    }
+    number = numbers_.data();
     __m512i sum[4] = {_mm512_setzero_si512(), _mm512_setzero_si512(), _mm512_setzero_si512(),
                       _mm512_setzero_si512()};
-    const std::size_t last = std::min(first + kBlock, trees);
     for (std::size_t t = first; t < last; t += 2, number += 2 * kDepth, leaf += 4 * kLeaves) {
       const __m512i a = _mm512_load_si512(number), b = _mm512_load_si512(number + kDepth);
       const auto table = [&](std::size_t i) {

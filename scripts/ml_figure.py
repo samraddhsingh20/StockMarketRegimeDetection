@@ -1,14 +1,18 @@
-"""Draw the growth of the machine learning strategy from reports/ml_second_look_daily.csv."""
+"""Draw the growth of the machine learning strategies from their daily profits in reports/."""
 
 import make_figures as style
 import matplotlib.pyplot as plt
 import pandas as pd
 
 if __name__ == "__main__":
-    daily = pd.read_csv(style.REPORTS / "ml_second_look_daily.csv", index_col=0, parse_dates=True)
+    def read(name):
+        return pd.read_csv(style.REPORTS / name, index_col=0, parse_dates=True)
+
+    daily = read("ml_second_look_daily.csv").rename(columns={"Boosted trees": "second"})
+    daily["third"] = read("ml_hourly_daily.csv")["net"]
     fig, ax = plt.subplots(figsize=(10, 4.6), layout="constrained")
-    lines = {"Boosted trees": (style.BLUE, "Boosted trees"),
-             "Boosted trees, no optimiser": (style.ORANGE, "Same forecasts, fixed trading speed"),
+    lines = {"third": (style.BLUE, "Third version, every hour"),
+             "second": (style.ORANGE, "Second version, every four hours"),
              "Linear model": (style.MUTED, "Linear model")}  # fmt: skip
     for name, (color, label) in lines.items():
         total = daily[name].cumsum() * 100
@@ -18,7 +22,7 @@ if __name__ == "__main__":
     ax.axhline(0, color=style.GRID, lw=1)
     ax.grid(axis="y")
     ax.set_ylabel("Profit, % of capital")
-    ax.set_title("Profit after strict costs, 2024 to 2026 (a second look, not a clean test)",
+    ax.set_title("Profit after strict costs, 2024 to 2026 (not a clean test)",
                  loc="left", color=style.INK)  # fmt: skip
     ax.legend(frameon=False, loc="upper left")
     fig.savefig(style.REPORTS / "ml_growth.png", dpi=160)

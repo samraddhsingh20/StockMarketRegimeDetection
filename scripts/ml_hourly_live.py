@@ -21,6 +21,7 @@ from regime_detection.crypto.feed import FeedError
 from regime_detection.experiment import ROOT
 
 HOUR = pd.Timedelta(hours=1)
+FROZEN = pd.Timestamp("2026-12-31 12:00")  # the model was committed before this hour
 
 
 def read(path: Path) -> tuple[Book, pd.Timestamp | None]:
@@ -36,9 +37,7 @@ def step(feed: Feed, model: Model, facts: dict, folder: Path, now: pd.Timestamp)
     folder.mkdir(parents=True, exist_ok=True)
     at = now.floor(f"{STEP}h")  # the bars that the four-hourly program has just downloaded
     book, first = read(folder / "book.json")
-    if first is None:  # starts at the next hour, with nothing
-        save(folder, book, at)
-        return 0
+    first = FROZEN if first is None else max(first, FROZEN)
     stop = at - HOUR  # the last hour's trade has a price, and its profit needs one more
     if first >= stop:
         return 0

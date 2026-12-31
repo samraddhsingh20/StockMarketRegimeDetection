@@ -118,6 +118,7 @@ def test_a_saved_model_loads_as_it_was(tmp_path):
 
 def test_the_forward_test_gives_one_answer_however_often_it_wakes(tmp_path, monkeypatch):
     monkeypatch.setattr(ml_hourly_live, "MIN_READY", 30)
+    monkeypatch.setattr(ml_hourly_live, "FROZEN", pd.Timestamp("2026-05-10 00:00"))
     facts = json.loads((ROOT / "models/live.json").read_text())
     model = hourly.Model.load(ROOT / "models/hourly", "trees")
     start = pd.Timestamp("2026-05-10 00:00")

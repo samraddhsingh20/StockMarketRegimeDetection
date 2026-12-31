@@ -64,9 +64,17 @@ def fills(folder: Path, bars) -> dict[str, pd.DataFrame]:
     return {n: t.reindex_like(bars.close) for n, t in tables.items()}
 
 
+def known_factors(data: Path) -> pd.DataFrame:
+    bars = load(data)
+    p = panel(bars)
+    return factor_days(p, coin_returns(p, bars))
+
+
 if __name__ == "__main__":
     folder, placebos = Path(sys.argv[3]), int(sys.argv[4]) if len(sys.argv) > 4 else 2
     stop = pd.Timestamp(END) + pd.Timedelta(days=1)
+    with ProcessPoolExecutor(1) as pool:  # its memory is given back when it ends
+        factors = pool.submit(known_factors, Path(sys.argv[2])).result()
     bars = load(Path(sys.argv[2])).between(None, stop + pd.Timedelta(hours=1))
     p = hourly.collect(bars)
     forecast = np.load(folder / f"forecast_{START}.npy")
@@ -98,9 +106,7 @@ if __name__ == "__main__":
         report[f"trials_{name}"] = trials
         report[f"luck_sharpe_{name}"] = round(best_of(trials, len(net)), 3)
         report[f"chance_real_{name}"] = round(deflated(net, trials), 4)
-    ranks = panel(bars)
-    factors = factor_days(ranks, coin_returns(ranks, bars)).reindex(base.index)
-    del ranks
+    factors = factors.reindex(base.index)
     x = np.column_stack([np.ones(len(net)), factors.to_numpy()])
     b, t = newey_west(net, x)
     report |= {"alpha_pct": round(b[0] * YEAR * 100, 1), "alpha_t": round(t[0], 2),
