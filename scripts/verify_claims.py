@@ -422,77 +422,84 @@ def main() -> int:
           f"the 2.45 is {blocks.mean() / blocks.std() * (365 / 28) ** 0.5:.2f}",
           "`funding_test_daily.csv`, 28-day blocks counted back from the last day")
     how = "`funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once"
+    hourly = pd.read_csv(R / "ml_hourly.csv").set_index("case")
     look = pd.read_csv(R / "ml_second_look.csv").set_index(["rule", "case"])
     test = pd.read_csv(R / "ml_test.csv").set_index(["rule", "case"])
-    trees, how_ml = "Boosted trees", "`ml_second.py`, January 2024 to December 2026, a second look"
-    for table, key, said in (
-        (look, (trees, "headline"), "**1.92** | 1.79 | 25.8% | 15% |"),
-        (look, (trees, "costs of 6, 8 and 10"), "2.55 | 2.27 | 37.4% | 12% |"),
-        (look, (trees, "double cost"), "1.33 | 1.18 | 13.5% | 14% |"),
-        (look, ("Linear model", "headline"), "-0.05 | -0.07 | -0.2% | 6% |"),
-        (test, (trees, "headline"), "0.39 | 0.37 | 5.3% | 24% |"),
-    ):
-        row = table.loc[key]
+    runs = pd.read_csv(R / "ml_engine.csv").set_index("run")
+    facts = json.loads((R / "ml_hourly.json").read_text())
+    how_ml = "`ml_hourly.py`, January 2024 to December 2026, a third look"
+    for name, row, said, source in (
+        ("third version", hourly.loc["headline: C++ engine"],
+         "**2.62** | 2.27 | 42.5% | 17% |", how_ml),
+        ("third version, cheaper", hourly.loc["costs of 6, 8 and 10"],
+         "3.29 | 2.74 | 57.0% | 17% |", how_ml),
+        ("third version, double cost", hourly.loc["double cost"],
+         "1.98 | 1.70 | 26.5% | 15% |", how_ml),
+        ("second version", runs.loc["C++ engine, sized at the decision"],
+         "1.79 | 1.65 | 24.1% | 15% |", "`ml_engine.py`, a second look"),
+        ("linear model", look.loc[("Linear model", "headline")],
+         "-0.05 | -0.07 | -0.2% | 6% |", "`ml_second.py`, a second look"),
+        ("first version", test.loc[("Boosted trees", "headline")],
+         "0.39 | 0.37 | 5.3% | 24% |", "`ml_test.py`, the one clean test"),
+    ):  # fmt: skip
         head = f"{row['sharpe']:.2f}"
         head = f"**{head}**" if said.startswith("**") else head
         got = f"{head} | {row['sharpe_28_day']:.2f} | {row['return_pct']:.1f}% | "
-        got += f"{-row['worst_fall_pct']:.0f}% |"
-        source = how_ml if table is look else "`ml_test.py`, the one clean test"
-        claim(f"Machine learning, {key[0]}, {key[1]}", said, got, source)
-    years = [f"{look.loc[(trees, y), 'sharpe']:.2f}" for y in ("2024", "2025", "2026")]
-    claim("Machine learning, each year", "1.59, 2.48 and 1.83",
+        claim(f"Machine learning, {name}", said, got + f"{-row['worst_fall_pct']:.0f}% |", source)
+    years = [f"{hourly.loc[y, 'sharpe']:.2f}" for y in ("2024", "2025", "2026")]
+    claim("Machine learning, each year", "2.60, 3.40 and 2.10",
           f"{years[0]}, {years[1]} and {years[2]}", how_ml)
-    row = pd.read_csv(R / "ml_second_look_intervals.csv").set_index("against").loc["Linear model"]
-    claim("Machine learning, interval", "95% interval is 0.75 to 3.18",
-          f"95% interval is {row['strategy_low']:.2f} to {row['strategy_high']:.2f}", how_ml)
-    claim("Machine learning, lead over the linear model", "+0.72 to +3.14",
-          f"{row['gap_low']:+.2f} to {row['gap_high']:+.2f}", how_ml)
-    fee, months = (look.loc[(trees, c)] for c in ("without the optimiser", "headline"))
-    claim("Machine learning, without the optimiser", "the same forecasts have 0.75",
-          f"the same forecasts have {fee['sharpe']:.2f}", how_ml)
-    claim("Machine learning, months with a profit", "72% of months",
-          f"{months['positive_months_pct']:.0f}% of months", how_ml)
-    late = look.loc[(trees, "four hours later"), "sharpe"]
-    claim("Machine learning, four hours late", "1.32 when four hours late",
-          f"{late:.2f} when four hours late", how_ml)
+    claim("Machine learning, interval", "95% interval is 1.48 to 3.79",
+          f"95% interval is {facts['sharpe_low']:.2f} to {facts['sharpe_high']:.2f}", how_ml)
+    row = hourly.loc["headline: C++ engine"]
+    claim("Machine learning, months with a profit", "83% of months",
+          f"{row['positive_months_pct']:.0f}% of months", how_ml)
+    claim("Machine learning, what it pays", "Funding costs 13.5% of capital a year, trading 16.6%",
+          f"Funding costs {-row['funding_pct']:.1f}% of capital a year, "
+          f"trading {row['cost_pct']:.1f}%", how_ml)
+    late = hourly.loc[["one hour later", "four hours later"], "sharpe"].to_numpy()
+    claim("Machine learning, late", "one hour late gives 1.98, four hours late 1.09",
+          f"one hour late gives {late[0]:.2f}, four hours late {late[1]:.2f}", how_ml)
+    claim("Two sets of accounts", "differ by at most 0.03% of capital",
+          f"differ by at most {facts['worst_daily_gap_to_python'] * 100:.2f}% of capital", how_ml)
+    dev = pd.read_csv(R / "ml_hourly_development.csv").set_index("case")["sharpe"]
+    claim("Machine learning, development", "from 4.28 to 5.12",
+          f"from 4.28 to {dev['headline: C++ engine']:.2f}", "`ml_hourly.py`, 2021 to 2023")
+    how = "`ml_hourly_stress.py`"
+    fill = pd.read_csv(R / "ml_hourly_fills.csv").set_index("filled in")["sharpe"]
+    claim("Filled evenly over the hour", "the Sharpe is 2.45",
+          f"the Sharpe is {fill['four quarters of the hour']:.2f}", how)
+    claim("Filled in other parts of the hour", "first 15 minutes 2.70, in the last 45 minutes of "
+          "the hour 2.35, in the last 15 minutes 2.23",
+          f"first 15 minutes {fill['first 15 minutes']:.2f}, in the last 45 minutes of the hour "
+          f"{fill['last 45 minutes']:.2f}, in the last 15 minutes {fill['last 15 minutes']:.2f}",
+          how)
+    claim("Known factors", "explain 18% of its daily swings. What is left earns 36.3% a "
+          "year after costs (t = 4.2)",
+          f"explain {facts['r2'] * 100:.0f}% of its daily swings. What is left earns "
+          f"{facts['alpha_pct']:.1f}% a year after costs (t = {facts['alpha_t']:.1f})", how)
+    claim("Luck", "1.01 expected. The chance that the true Sharpe is higher than that is 99.7%",
+          f"{facts['luck_sharpe_same_years']:.2f} expected. The chance that the true Sharpe is "
+          f"higher than that is {facts['chance_real_same_years'] * 100:.1f}%", how)
+    claim("Luck, best of every version", "luck alone would give 1.96",
+          f"luck alone would give {facts['luck_sharpe_all_versions']:.2f}", how)
+    claim("Forecast skill", "0.042 over 8 hours and 0.043 over 24",
+          f"{facts['rank_correlation_8h']:.3f} over 8 hours and "
+          f"{facts['rank_correlation_24h']:.3f} over 24", how)
+    size = pd.read_csv(R / "ml_hourly_capacity.csv").set_index("capital")["sharpe"]
+    claim("Capacity", "1.99 at $1 million, 1.52 at $3 million, 0.61 at $10 million",
+          f"{size[1e6]:.2f} at $1 million, {size[3e6]:.2f} at $3 million, "
+          f"{size[1e7]:.2f} at $10 million", how)
+    fake = pd.read_csv(R / "ml_hourly_placebo.csv")
+    claim("Placebo", "after costs is -5.61 and -3.95. Before costs it is -0.98 and 0.02",
+          f"after costs is {fake['sharpe'].min():.2f} and {fake['sharpe'].max():.2f}. Before "
+          f"costs it is {fake['sharpe_before_costs'].min():.2f} and "
+          f"{fake['sharpe_before_costs'].max():.2f}", how)
     engine = json.loads((R / "ml_engine.json").read_text())
-    runs, how = pd.read_csv(R / "ml_engine.csv").set_index("run"), "`ml_engine.py`"
-    row = runs.loc["C++ engine, sized at the decision"]
-    claim("C++ engine, sized at the decision", "1.79 | 1.65 | 24.1% | 15% |",
-          f"{row['sharpe']:.2f} | {row['sharpe_28_day']:.2f} | {row['return_pct']:.1f}% | "
-          f"{-row['worst_fall_pct']:.0f}% |", how)
-    ours, theirs = (runs.loc[k, "sharpe"]
-                    for k in ("C++ engine, sized at the trade price", "Python research code"))
-    claim("C++ engine, research sizing", "1.915 with the research sizing, against 1.916",
-          f"{ours:.3f} with the research sizing, against {theirs:.3f}", how)
     claim("C++ engine, inputs that differ",
           "6,540 decisions from January 2024 to December 2026, 2 of 69",
           f"{engine['decisions']:,} decisions from January 2024 to December 2026, "
-          f"{engine['inputs_off']} of {engine['inputs'] / 1e6:.0f}", how)
-    claim("C++ engine, largest forecast gap", "0.00000007", f"{engine['worst_forecast']:.8f}", how)
-    stress, how = json.loads((R / "ml_stress.json").read_text()), "`ml_stress.py`"
-    after = pd.read_csv(R / "ml_factors.csv").set_index("profit").loc["after costs"]
-    claim("Known factors", "explain 21.5% of its daily swings. What is left earns 18.4% a year "
-          "after costs (t = 2.6)",
-          f"explain {after['r2'] * 100:.1f}% of its daily swings. What is left earns "
-          f"{after['alpha_pct']:.1f}% a year after costs (t = {after['alpha_t']:.1f})", how)
-    claim("Forecast skill", "0.050 on average (t = 10.1), above zero on 64% of days",
-          f"{stress['rank_correlation']:.3f} on average (t = {stress['rank_correlation_t']}), "
-          f"above zero on {stress['rank_correlation_days_pct']:.0f}% of days", how)
-    claim("Luck, best of 13", "0.99 expected", f"{stress['luck_sharpe_same_years']:.2f} expected",
-          how)
-    claim("Luck, chance of being real", "higher than that is 94%",
-          f"higher than that is {stress['chance_real_same_years'] * 100:.0f}%", how)
-    claim("Luck, best of every version", "luck alone would give 1.96",
-          f"luck alone would give {stress['luck_sharpe_all_versions']:.2f}", how)
-    size = pd.read_csv(R / "ml_capacity.csv").set_index("capital")["sharpe"]
-    claim("Capacity", "1.57 at $1 million, 1.32 at $3 million, 0.83 at $10 million",
-          f"{size[1e6]:.2f} at $1 million, {size[3e6]:.2f} at $3 million, "
-          f"{size[1e7]:.2f} at $10 million", how)
-    fake = pd.read_csv(R / "ml_placebo.csv")
-    claim("Placebo", "after costs is -2.46 to -1.06. Before costs it averages -0.07",
-          f"after costs is {fake['sharpe'].min():.2f} to {fake['sharpe'].max():.2f}. Before "
-          f"costs it averages {fake['sharpe_before_costs'].mean():.2f}", how)
+          f"{engine['inputs_off']} of {engine['inputs'] / 1e6:.0f}", "`ml_engine.py`")
     invested = fund.loc[("Regimes + coin funding", "headline"), "days_invested_pct"]
     claim("Funding, days with a position", "12% of days", f"{invested:.0f}% of days", how)
     gap = pd.read_csv(R / "funding_test_gaps.csv").set_index("against")

@@ -1,71 +1,104 @@
 # Machine learning on crypto futures
 
-A model ranks 100 crypto futures by their next 24 hours. The strategy buys the best, shorts the worst, and has no exposure to the market. It covers research, a test that failed, the repair, a C++ engine that reproduces the research, attempts to break the result, and a live version trading simulated money every four hours.
+A model forecasts 100 crypto futures against each other every hour. The strategy buys the best, shorts the worst, and has no exposure to the market. The project covers research, a test that failed, two repairs, a C++ engine that decides in microseconds, attempts to break the result, and live versions trading simulated money.
 
 ![Profit after costs](reports/ml_growth.png)
 
-| January 2024 to December 2026 | Sharpe after costs | From 28-day profits | A year | Worst fall |
+| January 2024 to December 2026, after costs | Sharpe | From 28-day profits | A year | Worst fall |
 |---|---|---|---|---|
-| **Second version, strict costs** | **1.92** | 1.79 | 25.8% | 15% |
-| The same, by the C++ engine with order sizes fixed before the trading hour | 1.79 | 1.65 | 24.1% | 15% |
-| Second version, costs of 6 to 10 basis points | 2.55 | 2.27 | 37.4% | 12% |
-| Second version, double the strict costs | 1.33 | 1.18 | 13.5% | 14% |
-| Linear model, same inputs and optimiser | -0.05 | -0.07 | -0.2% | 6% |
+| **Third version, every hour, strict costs** | **2.62** | 2.27 | 42.5% | 17% |
+| Third version, costs of 6 to 10 basis points | 3.29 | 2.74 | 57.0% | 17% |
+| Third version, double the strict costs | 1.98 | 1.70 | 26.5% | 15% |
+| Second version, every four hours, strict costs | 1.79 | 1.65 | 24.1% | 15% |
+| Linear model, second version's inputs and optimiser | -0.05 | -0.07 | -0.2% | 6% |
 | First version, the one clean test | 0.39 | 0.37 | 5.3% | 24% |
 
-**Read this before quoting the 1.92.** The first version was tested once on these years and failed. The second was designed after seeing why, with its settings chosen only on data to 2023. So 2024 to 2026 is a second look, not a clean test. The clean test is the live record, which has only just begun.
+**Read this before quoting the 2.62.** The first version was tested once on these years and failed. The second and third were designed after seeing that, with every setting chosen on data to 2023 and written down in [ML_PLAN.md](ML_PLAN.md) before the run. So 2024 to 2026 is a third look, not a clean test. The clean test is the live record, which has only just begun.
 
-**1.92 or 1.79?** The research code sizes each order at the price it trades at, which is an average over the next hour. The C++ engine can fix the size when the decision is made, from prices already known. That is the stricter reading, and it gives 1.79. When only one number is wanted, use that one.
+**2.62 or 2.45?** Orders are filled at the average of the next hour's open, high, low and close. Filled evenly over the four quarters of that hour instead, the Sharpe is 2.45. "About 2.5" is a fair summary.
 
 ## How it works
 
-1. **Data.** 15-minute bars of 666 Binance perpetual futures since 2020, including those that have ended, and all funding payments.
-2. **Features.** 50 per coin (returns over 1 hour to 30 days, volume, buying pressure, volatility, funding), each also as a rank, and eight for the market.
-3. **Model.** Boosted trees forecast the next 24 hours' return after funding, against the other coins. Refitted every three months on earlier data only.
-4. **Portfolio.** An optimiser picks the positions with the best expected profit after risk and trading costs. It trades only when a forecast is worth four times the cost of acting on it. Zero net dollars, zero beta, at most 5% in a coin, no borrowing.
+1. **Data.** 15-minute bars of 669 Binance perpetual futures since 2020, including those that have ended, and all funding payments.
+2. **Features.** 50 per coin (returns over 1 hour to 30 days, volume, buying pressure, volatility, funding) and eight for the market.
+3. **Model.** Boosted trees forecast the next 8 and the next 24 hours' return after funding, against the other coins. 1,200 small trees in all. Refitted every three months on earlier data only.
+4. **Portfolio.** An optimiser picks the positions with the best expected profit after risk and trading costs. It trades only when a forecast is worth four times the cost of acting on it. Zero net dollars, zero beta, at most 5% in a coin, no borrowing. Order sizes are fixed at the decision, from prices already known.
 5. **Costs.** 7 basis points a trade for the largest five coins, 10 for the next fifteen, 15 for the rest, and all funding.
 
 ## What the failed test taught
 
 The first version's forecasts earned 50% of capital a year from prices. Trading costs took 27% and funding 17.5%. It shorted coins whose shorts were paying large funding fees, because its training target never showed them, and it traded a fixed share of the way every time, whether or not a trade could pay. Fixing the target and adding the optimiser cut trading by three quarters. The optimiser made most of the difference: without it the same forecasts have 0.75.
 
+## What the third version changed
+
+- **Decisions every hour, and a second forecast.** Trading the 24-hour forecast more often did not help. Adding an 8-hour forecast did. It lifted the Sharpe on data to 2023 from 4.28 to 5.12, and the later years held up better.
+- **Fewer inputs and smaller trees.** The 50 rank inputs could go without a loss. Trees of four levels lose a little against larger ones, and they are what makes the engine fast.
+- **One code path.** The engine that trades also makes the training data, so a model cannot see inputs computed in two different ways.
+
+About 60 variations were tried on the way, all on data to 2023. What did not help is listed in [ML_PLAN.md](ML_PLAN.md).
+
 ## The C++ engine
 
-`cpp/` holds a C++20 engine with no dependencies. It takes one hourly bar at a time, so it has no later data to look at. It keeps rolling windows for every coin, computes the model's 108 inputs, reads the LightGBM model from its text file, evaluates the trees and solves for the positions.
+`cpp/` holds a C++20 engine with no dependencies. It takes one hourly bar at a time, so it has no later data to look at.
 
-- **It agrees with the research code.** On all 6,540 decisions from January 2024 to December 2026, 2 of 69 million inputs differ by more than 0.001%. The largest gap in a forecast is 0.00000007.
-- **It gives the same profit.** Trading by itself from raw hourly bars, with the models refitted each quarter, it has a Sharpe of 1.915 with the research sizing, against 1.916. The two paths differ slightly because the optimiser stops once it is within 0.1% of neutral, and the last digit can decide whether it takes one more step.
-- **It is fast.** From a finished bar to new positions takes about 2 milliseconds for 600 coins on one core. The Python live program needs about 2 seconds, because it rebuilds every table. Replaying seven years of hourly bars for 666 coins, with 6,540 decisions, takes 27 seconds.
-- **It is tested.** Rolling medians and ranks against plain sorting, damaged model files, no memory allocated while running, and accounts that add up. CI builds it with g++ and clang++, with the address and undefined-behaviour sanitizers on.
-- **It watches the live version.** At every live decision it takes the same decision from the same bars. The gap is recorded in `engine.csv`. It never trades.
+**A full decision takes about 34 microseconds**, where the first engine needs 2,400. The clock starts when the finished hourly bars of 600 coins are in memory and stops when the new positions are. Between the two are the ranking of all coins, 58 inputs for each of the 100 that are traded, 1,200 trees and the optimiser. Receiving data and sending orders are not included. All times are medians on one core, and CI measures them again on every push.
+
+| Microseconds | Intel Sapphire Rapids, 2.1 GHz | AMD EPYC 9V74 (GitHub) | AMD EPYC 7763 (GitHub), no AVX-512 |
+|---|---|---|---|
+| Inputs | 10 | 7 | 28 |
+| Trees | 18 | 18 | 206 |
+| Optimiser | 4 | 8 | 5 |
+| **Bar to positions** | **34** | **33** | **245** |
+| First engine, 108 inputs and 600 larger trees | 2,400 | 1,900 | 1,980 |
+
+How it gets there:
+
+- **Work is moved out of the way.** After the orders are out, the engine spends 0.9 milliseconds adding up every window except its next hour. When the bar arrives, only that hour is missing.
+- **Trees without branches.** Each distinct question (is this input at most this value?) is asked once for all coins, and the answer is a mask with one bit a coin. A tree is then eleven bit selections and a table lookup, whatever the inputs are.
+- **Everything in columns**, so that one instruction handles 8 to 64 coins, with a logarithm written for that.
+- **Rehearsals.** While waiting, the engine answers made-up bars, so that the real one finds code and data in the processor's caches. Without them a decision takes about 43 microseconds.
+
+How it is checked:
+
+- **Against the first engine and the research code.** Every input in every hour, with missing bars and coins that come and go. The first engine itself was compared with the research code on all 6,540 decisions from January 2024 to December 2026, 2 of 69 million inputs differ by more than 0.001%.
+- **Against a second set of accounts.** Python walks LightGBM's own trees, solves for the positions and keeps the books. Over three years the daily profits differ by at most 0.03% of capital, because the engine rounds leaves to 16 bits.
+- **By CI** with g++ and clang++, with the address and undefined-behaviour sanitizers, and with and without vector instructions, which must agree to the last bit. No memory is allocated while it decides.
+
+Replaying seven years of hourly bars for 669 coins, with 26,160 decisions, takes 50 seconds.
 
 ## Trying to break it
 
-`scripts/ml_stress.py` changes nothing about the strategy. It only asks how it could be wrong. It uses the research run, the one with 1.92.
+`scripts/ml_hourly_stress.py` changes nothing about the strategy. It only asks how it could be wrong.
 
 | Question | Answer |
 |---|---|
-| Is it a known effect? | Partly. Momentum, reversal, funding, volatility, size and the market explain 21.5% of its daily swings. What is left earns 18.4% a year after costs (t = 2.6). |
-| Does the forecast work, before any portfolio? | Its rank correlation with the outcome is 0.050 on average (t = 10.1), above zero on 64% of days. |
-| Would noise have done as well? | No. With labels shuffled between the coins of each hour and everything retrained, five times, the Sharpe after costs is -2.46 to -1.06. Before costs it averages -0.07. |
-| Could it be luck? | Best of 13 worthless strategies on these years: 0.99 expected. The chance that the true Sharpe is higher than that is 94%. If all 1,570 versions had been picked on these years, luck alone would give 1.96, more than this result. They were not, but only the live record can settle it. |
-| How much money can it run? | About $10 million. With a square-root law of market impact on top of the strict costs, the Sharpe is 1.57 at $1 million, 1.32 at $3 million, 0.83 at $10 million and nothing at $30 million. The optimiser is not told about impact. |
+| Does it need to trade at once? | It needs to be quick. Filled in the first 15 minutes 2.70, in the last 45 minutes of the hour 2.35, in the last 15 minutes 2.23. A decision one hour late gives 1.98, four hours late 1.09. |
+| Is it a known effect? | Partly. Momentum, reversal, funding, volatility, size and the market explain 18% of its daily swings. What is left earns 36.3% a year after costs (t = 4.2). |
+| Does the forecast work, before any portfolio? | Its rank correlation with the outcome is 0.042 over 8 hours and 0.043 over 24, with t-values of 13 and 10. |
+| Would noise have done as well? | No. With shuffled labels and two full retrainings, the Sharpe after costs is -5.61 and -3.95. Before costs it is -0.98 and 0.02. |
+| Could it be luck? | Best of 14 worthless strategies on these years: 1.01 expected. The chance that the true Sharpe is higher than that is 99.7%. If all 1,630 versions had been picked on these years, luck alone would give 1.96, and the chance falls to 87%. |
+| How much money can it run? | A few million dollars. With a square-root law of market impact on top of the strict costs, the Sharpe is 1.99 at $1 million, 1.52 at $3 million, 0.61 at $10 million and below zero at $30 million. The optimiser is not told about impact. The second version trades a third as much and carries more: 0.83 at $10 million. |
 
 ## Why believe it, and why not
 
-- The 95% interval is 0.75 to 3.18, and its lead over the linear model is +0.72 to +3.14.
-- All three years made money: 1.59, 2.48 and 1.83. 72% of months did.
-- A second implementation gives 1.90. Tests scramble later data and check that no earlier decision changes.
-- It weakens with delay (1.32 when four hours late) and with cost (1.33 at double).
-- About 1,570 versions have been tried in this repository, some 45 of them on this model and its portfolio. Selection used only data to 2023.
-- Its largest known tilt is towards calm coins and past winners. A sharp turn in either would hurt.
+- The 95% interval is 1.48 to 3.79.
+- All three years made money: 2.60, 3.40 and 2.10. 83% of months did.
+- The settings, the marks and the expectation (about 2.1) were committed before the run.
+- It is a third look at the same years. The second version's result on them was known when this one was designed.
+- Funding costs 13.5% of capital a year, trading 16.6%. Both are already taken off.
+- About 1,630 versions have been tried in this repository, some 100 of them on this model and its portfolio. Selection used only data to 2023.
 - An exchange failing or closing positions by force is not in the numbers.
 
-## Live version
+The same questions for the second version are in `scripts/ml_stress.py` and `reports/ml_stress.json`.
 
-`scripts/ml_live.py` runs every four hours on Hyperliquid's public prices. It rebuilds the features, forecasts, optimises, and fills simulated orders against the real order book with the exchange's fee. It refuses stale or thin data, checks its limits twice, sells everything after a 25% fall, and records each decision once. It holds no keys and cannot place a real order.
+## Live versions
 
-The model learned on Binance and trades on Hyperliquid, which is smaller. A coin is therefore given Binance's usual volume for its rank. The live record is on the branch `ml-paper-record`.
+Both run on Hyperliquid's public prices, with simulated money. Neither holds keys, and neither can place a real order. The record is on the branch `ml-paper-record`.
+
+- **Second version**, `scripts/ml_live.py`: every four hours it fills simulated orders against the real order book with the exchange's fee. It refuses stale or thin data, checks its limits twice, sells everything after a 25% fall, and records each decision once. The C++ engine takes the same decision beside it and the gap is recorded.
+- **Third version**, `scripts/ml_hourly_live.py`: a forward test from 31 December 2026, 12:00 UTC, with a model frozen before that. It wakes every few hours and takes the decisions of the hours since, each from the bars that had ended by then, at the backtest's fills and costs. Real hourly trading would need a machine that is always on.
+
+The models learned on Binance and trade on Hyperliquid, which is smaller. A coin is therefore given Binance's usual volume for its rank.
 
 ## Run it
 
@@ -76,13 +109,16 @@ python scripts/ml_engine.py OUT MODELS FORECASTS
 python scripts/ml_stress.py OUT FORECASTS
 python scripts/ml_freeze.py OUT
 python scripts/ml_live.py RECORD CACHE
+python scripts/ml_hourly.py OUT HOURLY_MODELS 2024-01-01 2026-12-25 ml_hourly
+python scripts/ml_hourly_stress.py BARS OUT HOURLY_MODELS
+python scripts/ml_hourly_freeze.py OUT
 ```
 
 The engine alone, with its test and its timing:
 
 ```
-cmake -S cpp -B cpp/build && cmake --build cpp/build -j 4
+cmake -S cpp -B cpp/build -DNATIVE=ON && cmake --build cpp/build -j 4
 cpp/build/engine_test models && cpp/build/engine_bench models
 ```
 
-The plan, the marks and both outcomes are in [ML_PLAN.md](ML_PLAN.md).
+The plans, the marks and all three outcomes are in [ML_PLAN.md](ML_PLAN.md).
