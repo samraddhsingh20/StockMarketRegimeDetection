@@ -4,6 +4,8 @@ Usage: python scripts/ml_live.py RECORD_DIR CACHE_DIR
 """
 
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
@@ -12,6 +14,7 @@ import pandas as pd
 from crypto_ml import portfolio as pf
 from crypto_ml.features import STEP
 from crypto_ml.live import Feed, LiveModel, binance_name, check
+from crypto_ml.native import shadow
 from regime_detection.crypto.execution import Fill, fill
 from regime_detection.crypto.feed import FeedError
 from regime_detection.crypto.trader import MAX_FALL, START_EQUITY, Book
@@ -19,6 +22,8 @@ from regime_detection.experiment import ROOT
 
 SMALLEST = 0.0005  # of equity: smaller changes are not worth an order
 FILLS = ["time", "coin", "wanted", "units", "price", "middle", "cost", "slippage_bps", "note"]
+
+SHADOW = ["forecast_gap", "position_gap", "microseconds", "note"]
 
 
 def append(path: Path, rows: list[dict], columns: list[str]) -> None:
@@ -91,6 +96,7 @@ def step(feed: Feed, model: LiveModel, folder: Path, now: pd.Timestamp) -> None:
         book.halted = f"{slot}: fell {1 - book.equity / book.peak:.0%} from its peak"
     t = len(p.times) - 1
     wanted = pf.optimal_positions(held, table[t], p, t, pf.costs(p)[t])
+    shadow = second_opinion(bars, p, model, table[t], held, wanted)
     wanted = wanted * 0.0 if book.halted else wanted
     check_limits(wanted)
     fills = trade(book, pd.Series(wanted, p.coins), prices, feed, slot)
@@ -106,10 +112,26 @@ def step(feed: Feed, model: LiveModel, folder: Path, now: pd.Timestamp) -> None:
     append(folder / "equity.csv", [row], list(row))
     append(folder / "fills.csv", fills, FILLS)
     forecasts = pd.DataFrame({"slot": slot, "coin": p.coins, "forecast": table[t]}).dropna()
+    append(folder / "engine.csv", [{"slot": slot} | shadow], ["slot", *SHADOW])
     append(folder / "forecasts.csv", forecasts.round(5).to_dict("records"), list(forecasts))
     book.save(folder / "book.json")
     write_page(folder, book, size, now)
     print({k: round(v, 4) if isinstance(v, float) else v for k, v in row.items()})
+
+
+def second_opinion(bars, p, model: LiveModel, forecast, held, wanted) -> dict:
+    """The C++ engine takes the same decision from the same bars. It is recorded, never traded. It
+    runs in its own process, so that not even a crash there can stop the program that trades."""
+    pool = ProcessPoolExecutor(1, get_context("spawn"))
+    try:
+        facts = {k: model.facts[k] for k in ("size_by_rank", "listed")}
+        job = pool.submit(shadow, bars, p.coins, model.files, facts, forecast, held, wanted)
+        out = job.result(timeout=180) | {"note": ""}
+    except Exception as error:  # whatever went wrong is written down
+        out = {"note": f"{type(error).__name__}: {error}"[:200]}
+    pool.shutdown(wait=False, cancel_futures=True)
+    print("C++ engine:", out)
+    return out
 
 
 def compare(table: np.ndarray, p) -> None:

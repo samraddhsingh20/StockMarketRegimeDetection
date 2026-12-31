@@ -122,7 +122,8 @@ def join(hours: pd.DataFrame, fine: pd.DataFrame) -> pd.DataFrame:
 
 class LiveModel:
     def __init__(self, folder: Path):
-        self.boosters = [lgb.Booster(model_file=str(f)) for f in sorted(folder.glob("trees_*.txt"))]
+        self.files = sorted(folder.glob("trees_*.txt"))
+        self.boosters = [lgb.Booster(model_file=str(f)) for f in self.files]
         self.facts = json.loads((folder / "live.json").read_text())
         if self.boosters[0].feature_name() != self.facts["columns"]:
             raise ValueError("the saved model and its column list disagree")

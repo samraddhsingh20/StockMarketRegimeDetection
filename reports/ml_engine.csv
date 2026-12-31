@@ -1,0 +1,4 @@
+run,sharpe,sharpe_28_day,sharpe_before_costs,return_pct,volatility_pct,worst_fall_pct,cost_pct,funding_pct,traded_a_day,gross,coins,positive_months_pct
+Python research code,1.916,1.79,2.392,25.819,13.48,-15.106,6.362,-8.737,0.127,0.588,91.705,72.222
+"C++ engine, sized at the trade price",1.915,1.785,2.391,25.797,13.476,-15.106,6.362,-8.738,0.127,0.588,91.885,72.222
+"C++ engine, sized at the decision",1.789,1.65,2.263,24.13,13.492,-15.216,6.352,-8.678,0.127,0.587,91.037,72.222

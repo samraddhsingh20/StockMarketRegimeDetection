@@ -20,3 +20,23 @@ jobs:
       - run: pytest -q
       - run: python scripts/verify_claims.py
       - run: git diff --exit-code MEASUREMENTS.md
+  engine:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        compiler: [g++, clang++]
+    env:
+      CXX: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test with the address and undefined-behaviour sanitizers
+        run: |
+          cmake -S cpp -B sanitized -DSANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --build sanitized -j 4
+          ctest --test-dir sanitized --output-on-failure
+      - name: Test and time the release build
+        run: |
+          cmake -S cpp -B release
+          cmake --build release -j 4
+          ctest --test-dir release --output-on-failure
+          release/engine_bench models

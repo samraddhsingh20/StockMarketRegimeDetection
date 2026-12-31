@@ -84,14 +84,25 @@ def costs(p: Panel) -> np.ndarray:
     return out
 
 
+def impact_table(p: Panel, capital: float, strength: float = 1.0) -> np.ndarray:
+    """The square-root law: a trade moves the price by a day's volatility times the square root of
+    its share of a day's volume. Multiplied by a trade's share of capital to the power 1.5, this is
+    its cost. A coin that left the universe keeps its last value."""
+    volume = pd.DataFrame(p.table(np.exp(p.x["size"].to_numpy("float64")))).ffill().to_numpy()
+    volatility = pd.DataFrame(p.volatility).ffill().to_numpy()
+    return np.nan_to_num(strength * volatility * np.sqrt(capital / volume))
+
+
 def backtest(forecast: np.ndarray, p: Panel, bars: Bars, start: str, end: str,
              cost_multiple: float = 1.0, lag: int = 0,
              cost: np.ndarray | None = None,
-             optimise: bool = True) -> pd.DataFrame:  # fmt: skip
+             optimise: bool = True,
+             impact: np.ndarray | None = None) -> pd.DataFrame:  # fmt: skip
     """Profit in each four hours, as a share of capital that is not compounded.
 
     Decided at an hour, traded at the average price of the next one. Idle cash earns nothing, and a
-    futures account needs no loan, so this is already a return above cash.
+    futures account needs no loan, so this is already a return above cash. `impact` is an extra cost
+    that grows with the size of the trade. The optimiser is not told about it.
     """
     signal, cost = p.table(forecast), costs(p) if cost is None else cost
     price = execution_price(bars)[p.coins].reindex(p.times).to_numpy()
@@ -108,6 +119,8 @@ def backtest(forecast: np.ndarray, p: Panel, bars: Bars, start: str, end: str,
         trade = np.where(priced, wanted - held, 0.0)
         held = held + trade
         paid = cost_multiple * np.abs(trade) @ cost[t]
+        if impact is not None:
+            paid += np.abs(trade) ** 1.5 @ impact[t]
         move = price[t + 1] / price[t] - 1
         ended = (held != 0) & ~np.isfinite(move)
         paid += DELISTED * np.abs(held[ended]).sum()

@@ -107,6 +107,18 @@ def test_a_step_trades_once_records_it_and_keeps_its_limits(exchange, tmp_path):
     assert len(log) == 2 and "running" in (tmp_path / "README.md").read_text()
     moved = log["price"].iloc[1] + log["funding"].iloc[1] - log["cost"].iloc[1]
     assert log["equity"].iloc[1] - log["equity"].iloc[0] == pytest.approx(moved, abs=0.01)
+    engine = pd.read_csv(tmp_path / "engine.csv")
+    assert len(engine) == 2 and engine["note"].isna().all()
+    assert engine["forecast_gap"].max() < 1e-6 and engine["position_gap"].max() < 1e-6
+
+
+def test_a_broken_engine_is_written_down_and_trading_goes_on(exchange, tmp_path):
+    model = live.LiveModel(Path(__file__).parents[1] / "models")
+    model.files = [tmp_path / "missing.txt"]
+    exchange.now = pd.Timestamp("2026-05-10 08:06")
+    ml_live.step(exchange, model, tmp_path, exchange.now)
+    assert "cannot open" in pd.read_csv(tmp_path / "engine.csv")["note"].iloc[0]
+    assert len(pd.read_csv(tmp_path / "equity.csv")) == 1
 
 
 def test_a_large_fall_closes_everything(exchange, tmp_path):
