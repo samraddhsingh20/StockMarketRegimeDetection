@@ -16,7 +16,8 @@ from .features import UNIVERSE, Bars
 from .live import binance_name
 
 CPP = Path(__file__).parents[2] / "cpp"
-FLAGS = ["-std=c++20", "-O3", "-march=native", "-ffp-contract=off", "-shared", "-fPIC"]
+FLAGS = ["-std=c++20", "-O3", "-march=native", "-ffp-contract=off", "-fno-math-errno",
+         "-fno-trapping-math", "-shared", "-fPIC"]  # fmt: skip
 TABLES = ("open", "high", "low", "close", "dollars", "variance", "signed")
 HOUR, DAY = pd.Timedelta(hours=1), pd.Timedelta(days=1)
 PERIOD = ["hour", "price", "funding", "cost", "traded", "gross", "net_exposure", "coins"]
@@ -50,6 +51,10 @@ def library() -> ct.CDLL:
                          "columns": ct.c_int64, "rows": ct.c_int64, "replay": ct.c_int64,
                          "free": None, "inputs": None, "state": None}.items():  # fmt: skip
         getattr(lib, f"crypto_{name}").restype = result
+    for name, result in {"new": ct.c_void_p, "column": ct.c_char_p, "columns": ct.c_int64,
+                         "rows": ct.c_int64, "replay": ct.c_int64, "free": None,
+                         "table": None, "state": None}.items():  # fmt: skip
+        getattr(lib, f"crypto_quick_{name}").restype = result
     return lib
 
 
@@ -68,23 +73,26 @@ def files(paths) -> ct.Array:
 class Engine:
     """Takes hourly bars in order and gives the model's inputs, forecasts and positions."""
 
+    kind, step = "crypto_", 4
+
     def __init__(self, coins, universe: int = UNIVERSE):
         self.lib, self.coins = library(), pd.Index(coins)
         bitcoin = self.coins.get_loc("BTC")
         sizes = map(ct.c_int64, (len(self.coins), bitcoin, universe))
-        self.handle = ct.c_void_p(self.lib.crypto_new(*sizes))
+        self.handle = ct.c_void_p(getattr(self.lib, f"{self.kind}new")(*sizes))
         if not self.handle:
             raise RuntimeError(self.lib.crypto_error().decode())
-        self.columns = [self.lib.crypto_column(ct.c_int64(i)).decode()
-                        for i in range(self.lib.crypto_columns())]  # fmt: skip
+        name = getattr(self.lib, f"{self.kind}column")
+        count = getattr(self.lib, f"{self.kind}columns")()
+        self.columns = [name(ct.c_int64(i)).decode() for i in range(count)]
 
     def __del__(self):
         if getattr(self, "handle", None):
-            self.lib.crypto_free(self.handle)
+            getattr(self.lib, f"{self.kind}free")(self.handle)
             self.handle = None
 
     def call(self, name: str, *values) -> int:
-        out = getattr(self.lib, f"crypto_{name}")(self.handle, *values)
+        out = getattr(self.lib, f"{self.kind}{name}")(self.handle, *values)
         if out is not None and out < 0:
             raise RuntimeError(self.lib.crypto_error().decode())
         return out
@@ -134,25 +142,62 @@ class Engine:
         self.call("decide", pointer(held), pointer(wanted))
         return wanted
 
-    def replay(self, bars: Bars, models: dict, start, stop, at_execution: bool) -> pd.DataFrame:
-        """Trade over history from an empty engine. `models` gives, by date, the files to use."""
+    def replay(self, bars: Bars, models: dict, start, stop, at_execution: bool,
+               weights: dict | None = None) -> pd.DataFrame:  # fmt: skip
+        """Trade over history from an empty engine. `models` gives, by date, the files to use, and
+        `weights` what each file's forecast counts for."""
         hours, fields = bars.close.index, tables(bars, self.coins)
         days = pd.date_range(bars.funding.index[0], bars.funding.index[-1])
         funding = doubles(bars.funding.reindex(index=days, columns=self.coins))
         dates = np.array([hour_number(pd.Timestamp(d)) for d in models], dtype=np.int64)
         paths = [f for group_ in models.values() for f in group_]
-        out = np.zeros((len(hours) // 4 + 2, len(PERIOD)))
+        out = np.zeros((len(hours) // self.step + 2, len(PERIOD)))
+        scale = [pointer(doubles([w for d in models for w in weights[d]]))] if weights else []
         numbers = [ct.c_int64(int(x)) for x in (
             hour_number(hours[0]), len(hours), day_number(days[0]), len(days), len(dates),
             len(paths) // len(dates), hour_number(pd.Timestamp(start)),
             hour_number(pd.Timestamp(stop)), len(out))]  # fmt: skip
         first, n, day, n_days, n_models, each, begin, end, room = numbers
         done = self.call("replay", first, n, group(fields), day, n_days, pointer(funding),
-                         pointer(dates), files(paths), n_models, each, begin, end,
+                         pointer(dates), files(paths), *scale, n_models, each, begin, end,
                          ct.c_int(at_execution), pointer(out), room)  # fmt: skip
         table = pd.DataFrame(out[:done], columns=PERIOD)
         table.index = pd.Timestamp(0) + pd.to_timedelta(table.pop("hour").to_numpy(), unit="h")
         return table.assign(net=table.price + table.funding - table.cost)
+
+
+class QuickEngine(Engine):
+    """The hourly strategy's engine. Its slow work is done after each decision, not before it."""
+
+    kind, step = "crypto_quick_", 1
+
+    def load(self, paths, weights) -> None:
+        self.call("load", files(paths), pointer(doubles(weights)), ct.c_int64(len(paths)))
+
+    def hours(self, bars: Bars, forecast: bool = False):
+        """Takes the bars in order. Yields for each hour the coins that can be traded, with their
+        inputs, forecasts and volatilities, and then the beta and rank of every coin."""
+        fields, funding = tables(bars, self.coins), bars.funding.reindex(columns=self.coins)
+        paid = {day_number(day): doubles(funding.loc[day]) for day in funding.index}
+        for i, hour in enumerate(map(hour_number, bars.close.index)):
+            if hour % 24 == 0 and hour // 24 - 1 in paid:
+                self.call("funding", ct.c_int64(hour // 24 - 1), pointer(paid[hour // 24 - 1]))
+            row = group([f[i : i + 1] for f in fields])
+            self.call("inputs", ct.c_int64(hour), row)
+            if forecast:
+                self.call("forecast")
+            n = self.call("rows")
+            coin, x = np.zeros(n, np.int64), np.zeros((n, len(self.columns)), np.float32)
+            ahead, volatility = np.zeros(n), np.zeros(n)
+            self.call("table", *map(pointer, (coin, x, ahead, volatility)))
+            self.call("settle", ct.c_int64(hour), row)
+            beta, rank = np.zeros(len(self.coins)), np.zeros(len(self.coins))
+            self.call("state", pointer(beta), pointer(rank))
+            yield coin, x, ahead, volatility, beta, rank
+
+    def push(self, bars: Bars) -> None:
+        for _ in self.hours(bars):
+            pass
 
 
 def shadow(bars: Bars, coins, paths, facts: dict, forecast, held, wanted) -> dict:

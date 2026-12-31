@@ -6,6 +6,11 @@
 
 namespace crypto {
 
+// What a trade costs, by the coin's volume rank: fee, spread and impact, as a share of its size.
+inline double trade_cost(double rank) {
+  return rank <= 5 ? 0.0007 : rank <= 20 ? 0.0010 : 0.0015;
+}
+
 struct Limits {
   double cap = 0.05;            // most in one coin, as a share of capital
   double gross = 1.0;           // longs plus shorts

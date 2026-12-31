@@ -13,12 +13,16 @@ namespace crypto {
 
 inline constexpr int kStep = 4;  // hours between decisions
 
-// What a trade costs, by the coin's volume rank: fee, spread and impact, as a share of its size.
-inline double trade_cost(double rank) {
-  return rank <= 5 ? 0.0007 : rank <= 20 ? 0.0010 : 0.0015;
-}
+// What an account needs to know from a strategy.
+class Strategy {
+ public:
+  virtual ~Strategy() = default;
+  // Positions as shares of capital, given what is held.
+  virtual const std::vector<double>& decide(const std::vector<double>& held) = 0;
+  virtual double rank(std::size_t coin) const = 0;  // by volume at the last bar, 1 is the most
+};
 
-class Engine {
+class Engine : public Strategy {
  public:
   Engine(std::size_t coins, std::size_t bitcoin, std::size_t universe = 100);
 
@@ -29,8 +33,9 @@ class Engine {
 
   // Computes the inputs and a forecast for each coin. Other coins get NaN.
   void forecast();
-  // Positions as shares of capital, given what is held. Call after `forecast`.
-  const std::vector<double>& decide(const std::vector<double>& held);
+  // Call after `forecast`.
+  const std::vector<double>& decide(const std::vector<double>& held) override;
+  double rank(std::size_t coin) const override { return features_.rank(coin); }
 
   const std::vector<double>& forecasts() const { return forecasts_; }
   const Optimizer& optimizer() const { return optimizer_; }

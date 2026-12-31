@@ -90,3 +90,29 @@ Nothing about the strategy changed, and no setting was chosen from these. Result
 
 - A C++ engine that sees one bar at a time took every decision again and agreed. It also showed that the research code sizes orders at the price they trade at. With sizes fixed at the decision, the Sharpe is 1.79 instead of 1.92.
 - Capacity, the deflated Sharpe ratio, known factors, and the pipeline retrained five times on shuffled labels.
+
+# Third version
+
+Written on 31 December 2026, before this version was run on any day from 2024 on.
+
+**This is a third look at 2024 to 2026, not a clean test.** Those years were seen twice already. Every setting below was chosen on data to 2023 and is fixed by this commit. The clean test is again live paper trading.
+
+**The goal** is a Sharpe near 2.5 and a decision in microseconds instead of milliseconds. The version to beat is the second one, sized the way live trading has to be: 1.79.
+
+**What changes**
+
+1. A decision every hour instead of every four.
+2. Two forecasts, 8 and 24 hours ahead, each scaled to the same spread between coins and averaged.
+3. Smaller trees: four levels and 16 leaves, 300 trees for each horizon and each of two seeds, a learning rate of 0.08. The 50 rank inputs are gone, which leaves 58. A random third of the hours is used for training, because neighbouring hours are nearly the same.
+4. The engine that trades also makes the training data.
+5. The optimiser solves the same problem with a surer search. The old search missed its own tolerance in 7% of hourly decisions.
+
+**What stays:** the label after funding, the 100 most traded coins, refits every quarter with a gap, risk aversion 60, a trade penalty of 4, all limits, all costs, orders sized from the close and filled at the average price of the next hour. The data now has all 669 contracts. Three with Chinese names had been missing.
+
+**Development, July 2021 to December 2023, sized at the decision:** Sharpe 5.12, 4.14 from 28-day profits, 60% a year, worst fall 4%. By year 7.0, 5.0 and 4.1, where the second version had 8.0, 3.2 and 2.6. At double cost 2.70, one hour late 4.01, four hours late 2.97.
+
+**Tried on the way:** about 60 versions, all on data to 2023, which makes about 1,630 with everything before. A covariance matrix for the risk (6 settings) and a trend rule (9) did not help. Neither did symmetric trees (3) or a 72-hour forecast (3). Hourly trading of the old forecast alone did not either. The gain came from adding the 8-hour forecast. Small trees with one seed gave 4.80 and with two 5.12, and trees twice as large about 5.5. The small ones were taken for their speed.
+
+**What would count as good:** a Sharpe of 2.5 from daily profits, above 1.79 at least, and a 95% interval above zero.
+
+**Expectation.** The second version kept 42% of its development Sharpe. The same share here is 2.1, and anything from 1 to 3 would not surprise. It is reported whatever it is, and nothing is changed after it.

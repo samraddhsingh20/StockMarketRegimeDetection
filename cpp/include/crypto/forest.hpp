@@ -23,10 +23,8 @@ class Forest {
   }
 
   std::size_t trees() const { return trees_.size(); }
-  std::size_t nodes() const { return nodes_.size(); }
   const std::vector<std::string>& features() const { return features_; }
 
- private:
   // A leaf is a node that leads to itself, so every row can take the same number of steps.
   struct Node {
     double value;           // the threshold, or the forecast of a leaf
@@ -38,7 +36,10 @@ class Forest {
     std::int32_t root;
     int depth;
   };
+  const std::vector<Node>& nodes() const { return nodes_; }
+  const std::vector<Tree>& list() const { return trees_; }
 
+ private:
   template <std::size_t N>
   void walk(const Tree& tree, const float* rows, std::size_t stride, double* total) const {
     std::int32_t at[N];

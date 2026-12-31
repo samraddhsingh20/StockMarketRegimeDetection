@@ -88,20 +88,38 @@ class RollingMedian {
   explicit RollingMedian(std::size_t length) : ring_(length, kNaN), sorted_(length) {}
 
   void push(double x) {
+    retire();
+    add(x);
+  }
+  // The two halves of `push`: forget the oldest value, and take in the newest.
+  void retire() {
     const double old = ring_[next_];
-    ring_[next_] = x;
-    next_ = next_ + 1 == ring_.size() ? 0 : next_ + 1;
+    ring_[next_] = kNaN;
     if (old == old) {
       double* at = std::lower_bound(sorted_.data(), sorted_.data() + size_, old);
-      std::memmove(at, at + 1, sizeof(double) * static_cast<std::size_t>(sorted_.data() + size_ - at - 1));
+      std::memmove(at, at + 1,
+                   sizeof(double) * static_cast<std::size_t>(sorted_.data() + size_ - at - 1));
       --size_;
     }
+  }
+  void add(double x) {
+    ring_[next_] = x;
+    next_ = next_ + 1 == ring_.size() ? 0 : next_ + 1;
     if (x == x) {
       double* at = std::upper_bound(sorted_.data(), sorted_.data() + size_, x);
-      std::memmove(at + 1, at, sizeof(double) * static_cast<std::size_t>(sorted_.data() + size_ - at));
+      std::memmove(at + 1, at,
+                   sizeof(double) * static_cast<std::size_t>(sorted_.data() + size_ - at));
       *at = x;
       ++size_;
     }
+  }
+
+  std::size_t size() const { return size_; }
+  // Sorted values, with infinities beyond both ends.
+  double sorted(std::ptrdiff_t i) const {
+    if (i < 0) return -std::numeric_limits<double>::infinity();
+    if (i >= static_cast<std::ptrdiff_t>(size_)) return std::numeric_limits<double>::infinity();
+    return sorted_[static_cast<std::size_t>(i)];
   }
 
   double value(std::size_t need) const {

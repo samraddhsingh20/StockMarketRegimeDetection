@@ -11,6 +11,10 @@ struct CryptoEngine {
   crypto::Engine engine;
 };
 
+struct CryptoQuick {
+  crypto::QuickEngine engine;
+};
+
 namespace {
 
 thread_local std::string last_error;
@@ -34,6 +38,32 @@ crypto::Bar bar_at(const double* const* fields, std::int64_t row, std::size_t co
 
 std::vector<std::string> names(const char* const* files, std::int64_t count) {
   return {files, files + count};
+}
+
+crypto::Marking marking(int at_execution) {
+  return at_execution ? crypto::Marking::kExecution : crypto::Marking::kDecision;
+}
+
+crypto::Schedule schedule(const std::int64_t* hours, const char* const* files,
+                          const double* weights, std::int64_t models, std::int64_t each) {
+  crypto::Schedule out;
+  for (std::int64_t i = 0; i < models; ++i) {
+    out.hours.push_back(hours[i]);
+    out.files.push_back(names(files + i * each, each));
+    if (weights) out.weights.emplace_back(weights + i * each, weights + (i + 1) * each);
+  }
+  return out;
+}
+
+std::int64_t write(const std::vector<crypto::Period>& periods, double* out,
+                   std::int64_t capacity) {
+  if (static_cast<std::int64_t>(periods.size()) > capacity)
+    throw std::length_error("replay: no room for the results");
+  for (const crypto::Period& p : periods)
+    for (const double x :
+         {p.hour, p.price, p.funding, p.cost, p.traded, p.gross, p.exposure, p.coins})
+      *out++ = x;
+  return static_cast<std::int64_t>(periods.size());
 }
 
 }  // namespace
@@ -134,49 +164,105 @@ int64_t crypto_replay(CryptoEngine* e, int64_t first_hour, int64_t hours,
                       const double* funding, const int64_t* model_hours, const char* const* files,
                       int64_t models, int64_t files_each, int64_t start, int64_t stop,
                       int mark_at_execution, double* out, int64_t capacity) {
-  return guarded([&]() -> int64_t {
-    auto& features = e->engine.features();
-    const std::size_t coins = features.coins();
-    crypto::Account account(coins, mark_at_execution ? crypto::Marking::kExecution
-                                                     : crypto::Marking::kDecision);
-    std::vector<crypto::Period> periods;
-    periods.reserve(static_cast<std::size_t>(hours / crypto::kStep + 1));
-    std::vector<double> rate(coins);
-    int64_t model = 0;
-    bool finished = false;
-    for (int64_t h = 0; h < hours && !finished; ++h) {
-      const crypto::Bar bar = bar_at(fields, h, coins, first_hour + h);
-      if (account.waiting()) {
-        // The research code's convention: the day's funding is spread evenly over the day.
-        const int64_t day = (bar.hour - 1) / 24 - first_day;
-        for (std::size_t i = 0; i < coins; ++i)
-          rate[i] = day >= 0 && day < days
-                        ? funding[static_cast<std::size_t>(day) * coins + i] * crypto::kStep / 24
-                        : 0.0;
-        account.execute(e->engine, bar, rate.data(), periods);
-        finished = bar.hour > stop;
-      }
-      if (bar.hour % 24 == 0) {
-        const int64_t ended = bar.hour / 24 - 1 - first_day;
-        if (ended >= 0 && ended < days)
-          features.push_funding(ended + first_day,
-                                funding + static_cast<std::size_t>(ended) * coins);
-      }
-      features.push(bar);
-      if (bar.hour % crypto::kStep != 0 || bar.hour < start || !features.ready()) continue;
-      if (bar.hour >= stop) account.stop();
-      while (model < models && model_hours[model] <= bar.hour)
-        e->engine.load(names(files + files_each * model++, files_each));
-      e->engine.forecast();
-      account.decide(e->engine, bar.close);
-    }
-    if (static_cast<int64_t>(periods.size()) > capacity)
-      throw std::length_error("replay: no room for the results");
-    for (const crypto::Period& p : periods)
-      for (const double x : {p.hour, p.price, p.funding, p.cost, p.traded, p.gross,
-                             p.exposure, p.coins})
-        *out++ = x;
-    return static_cast<int64_t>(periods.size());
+  return guarded([&] {
+    return write(crypto::replay(e->engine, {first_hour, hours, fields, first_day, days, funding},
+                                schedule(model_hours, files, nullptr, models, files_each), start,
+                                stop, marking(mark_at_execution)),
+                 out, capacity);
+  });
+}
+
+CryptoQuick* crypto_quick_new(int64_t coins, int64_t bitcoin, int64_t universe) {
+  try {
+    if (coins <= 0 || bitcoin < 0 || universe <= 0) throw std::invalid_argument("bad sizes");
+    return new CryptoQuick{crypto::QuickEngine(static_cast<std::size_t>(coins),
+                                               static_cast<std::size_t>(bitcoin),
+                                               static_cast<std::size_t>(universe))};
+  } catch (const std::exception& error) {
+    last_error = error.what();
+    return nullptr;
+  }
+}
+
+void crypto_quick_free(CryptoQuick* e) { delete e; }
+
+int crypto_quick_load(CryptoQuick* e, const char* const* files, const double* weights,
+                      int64_t count) {
+  return guarded([&] { return e->engine.load(names(files, count), {weights, weights + count}), 0; });
+}
+
+int crypto_quick_live_scale(CryptoQuick* e, const double* size_by_rank, int64_t ranks,
+                            const int64_t* listed) {
+  return guarded([&] {
+    const auto coins = static_cast<std::ptrdiff_t>(e->engine.coins());
+    e->engine.use_live_scale({size_by_rank, size_by_rank + ranks}, {listed, listed + coins});
+    return 0;
+  });
+}
+
+int crypto_quick_funding(CryptoQuick* e, int64_t day, const double* paid) {
+  return guarded([&] { return e->engine.push_funding(day, paid), 0; });
+}
+
+int crypto_quick_inputs(CryptoQuick* e, int64_t hour, const double* const* fields) {
+  return guarded([&] { return e->engine.inputs(bar_at(fields, 0, 0, hour)), 0; });
+}
+
+int crypto_quick_forecast(CryptoQuick* e) {
+  return guarded([&] { return e->engine.forecast(), 0; });
+}
+
+int crypto_quick_decide(CryptoQuick* e, const double* held, double* wanted) {
+  return guarded([&] {
+    const auto& answer = e->engine.decide(held);
+    std::copy(answer.begin(), answer.end(), wanted);
+    return 0;
+  });
+}
+
+int crypto_quick_settle(CryptoQuick* e, int64_t hour, const double* const* fields) {
+  return guarded([&] { return e->engine.settle(bar_at(fields, 0, 0, hour)), 0; });
+}
+
+int64_t crypto_quick_columns(void) {
+  return static_cast<int64_t>(crypto::QuickEngine::kInputs);
+}
+
+const char* crypto_quick_column(int64_t i) {
+  return crypto::QuickEngine::names().at(static_cast<std::size_t>(i)).c_str();
+}
+
+int64_t crypto_quick_rows(const CryptoQuick* e) { return static_cast<int64_t>(e->engine.rows()); }
+
+void crypto_quick_table(const CryptoQuick* e, int64_t* coins, float* table, double* forecast,
+                        double* volatility) {
+  constexpr std::size_t width = crypto::QuickEngine::kInputs;
+  for (std::size_t j = 0; j < e->engine.rows(); ++j) {
+    coins[j] = static_cast<int64_t>(e->engine.coin(j));
+    forecast[j] = static_cast<double>(e->engine.forecast(j));
+    volatility[j] = e->engine.volatility(j);
+    for (std::size_t i = 0; i < width; ++i) table[j * width + i] = e->engine.input(j, i);
+  }
+}
+
+void crypto_quick_state(const CryptoQuick* e, double* beta, double* rank) {
+  for (std::size_t i = 0; i < e->engine.coins(); ++i) {
+    beta[i] = e->engine.beta(i);
+    rank[i] = e->engine.rank(i);
+  }
+}
+
+int64_t crypto_quick_replay(CryptoQuick* e, int64_t first_hour, int64_t hours,
+                            const double* const* fields, int64_t first_day, int64_t days,
+                            const double* funding, const int64_t* model_hours,
+                            const char* const* files, const double* weights, int64_t models,
+                            int64_t files_each, int64_t start, int64_t stop, int mark_at_execution,
+                            double* out, int64_t capacity) {
+  return guarded([&] {
+    return write(crypto::replay(e->engine, {first_hour, hours, fields, first_day, days, funding},
+                                schedule(model_hours, files, weights, models, files_each), start,
+                                stop, marking(mark_at_execution)),
+                 out, capacity);
   });
 }
 

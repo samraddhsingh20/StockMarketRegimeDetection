@@ -31,6 +31,7 @@ class Market {
             fields_[4].data(), fields_[5].data(), fields_[6].data()};
   }
 
+  std::vector<double>& field(std::size_t f) { return fields_[f]; }
   std::vector<double>& closes() { return fields_[3]; }
 
  private:
