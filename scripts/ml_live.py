@@ -3,6 +3,7 @@
 Usage: python scripts/ml_live.py RECORD_DIR CACHE_DIR
 """
 
+import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
@@ -171,4 +172,11 @@ if __name__ == "__main__":
     record, cache = Path(sys.argv[1]), Path(sys.argv[2])
     record.mkdir(parents=True, exist_ok=True)
     started = pd.Timestamp.now("UTC").tz_localize(None)
-    step(Feed(cache), LiveModel(ROOT / "models"), record, started)
+    try:
+        step(Feed(cache), LiveModel(ROOT / "models"), record, started)
+    finally:  # the hourly version keeps its own record and cannot stop or change this one
+        other = [sys.executable, ROOT / "scripts/ml_hourly_live.py", record / "hourly", cache]
+        try:
+            subprocess.run(other, timeout=1200, check=False)
+        except Exception as error:
+            print("hourly version:", error)

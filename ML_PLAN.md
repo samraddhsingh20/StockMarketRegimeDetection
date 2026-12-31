@@ -116,3 +116,17 @@ Written on 31 December 2026, before this version was run on any day from 2024 on
 **What would count as good:** a Sharpe of 2.5 from daily profits, above 1.79 at least, and a 95% interval above zero.
 
 **Expectation.** The second version kept 42% of its development Sharpe. The same share here is 2.1, and anything from 1 to 3 would not surprise. It is reported whatever it is, and nothing is changed after it.
+
+## Outcome of the third version (added after it)
+
+January 2024 to 25 December 2026, orders sized at the decision, strict costs: Sharpe **2.62** from daily profits and 2.27 from 28-day profits. 42.5% a year, worst fall 17%.
+
+| Mark | Result | Met? |
+|---|---|---|
+| Sharpe of 2.5 from daily profits | 2.62 | **Yes** |
+| Above the second version's 1.79 | 2.62 | **Yes** |
+| 95% interval above zero | 1.48 to 3.79 | **Yes** |
+
+By year 2.60, 3.40 and 2.10. At costs of 6, 8 and 10 basis points 3.29, at double cost 1.98, one hour later 1.98, four hours later 1.09. The C++ engine and the Python accounts agree on every day to within 0.03% of capital.
+
+No setting was changed after this run. The model for live prices was then fitted on all data to 27 December 2026, and its forward test starts after that.

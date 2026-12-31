@@ -5,7 +5,7 @@ different ways. The engine's inputs are tested against the research code in `fea
 """
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import lightgbm as lgb
@@ -27,11 +27,14 @@ SPREAD = 0.055  # each horizon's forecasts are scaled to this spread between coi
 RECENT = 90 * 24  # hours over which the spread is measured
 
 
-def collect(bars: Bars, universe: int = UNIVERSE) -> Panel:
-    """Every hour's inputs, as the engine sees them when that hour ends."""
+def collect(bars: Bars, universe: int = UNIVERSE, facts: dict | None = None) -> Panel:
+    """Every hour's inputs, as the engine sees them when that hour ends. `facts` puts another
+    exchange's coins on the training data's scale."""
     engine, times = QuickEngine(bars.close.columns, universe), bars.close.index
     n = len(engine.coins)
-    x = np.empty((max(len(times) - HOURS, 0) * universe, len(engine.columns)), np.float32)
+    if facts is not None:
+        engine.live_scale(facts)
+    x = np.empty((max(len(times) - HOURS + 1, 0) * universe, len(engine.columns)), np.float32)
     time, coins = np.empty(len(x), np.int32), np.empty(len(x), np.int32)
     volatility, beta, rank = (np.full((len(times), n), np.nan) for _ in range(3))
     tradable, done = np.zeros((len(times), n), bool), 0
@@ -110,6 +113,14 @@ def walk_forward(p: Panel, bars: Bars, first: str, last: str, folder: Path):
     return out, files, weights
 
 
+@dataclass
+class Book:
+    """What is held: units of each coin for one unit of capital, and the last price of each."""
+
+    units: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))
+    price: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))
+
+
 def positions(held: np.ndarray, signal: np.ndarray, p: Panel, t: int, cost: np.ndarray):
     """The problem of `pf.optimal_positions` with a surer search for the two prices: Newton's
     direction, then the distance at which net dollars and beta have no more to gain along it."""
@@ -164,15 +175,21 @@ def positions(held: np.ndarray, signal: np.ndarray, p: Panel, t: int, cost: np.n
 
 
 def backtest(forecast: np.ndarray, p: Panel, bars: Bars, start, stop,
-             cost: np.ndarray | None = None, lag: int = 0) -> pd.DataFrame:  # fmt: skip
+             cost: np.ndarray | None = None, lag: int = 0,
+             book: Book | None = None, price: pd.DataFrame | None = None,
+             impact: np.ndarray | None = None) -> pd.DataFrame:  # fmt: skip
     """Profit in each hour. Orders are sized from the close at the decision, and trade at the
-    average price of the next hour. `stop` is the first hour without a decision."""
+    average price of the next hour, or at another `price` when one is given. `stop` is the first
+    hour without a decision. A `book` is where to start from, and is left as it is after the last
+    trade. `impact` is an extra cost that grows with the size of the trade."""
     signal, cost = p.table(forecast), pf.costs(p) if cost is None else cost
     close = bars.close[p.coins].to_numpy()
-    price = execution_price(bars)[p.coins].to_numpy()
+    price = (execution_price(bars) if price is None else price)[p.coins].to_numpy()
     funding = funding_paid(p, bars)
     first, last = (p.times.searchsorted(pd.Timestamp(t)) for t in (start, stop))
-    units, before, rows = np.zeros(len(p.coins)), np.full(len(p.coins), np.nan), []
+    book = book or Book()
+    units, before = book.units.reindex(p.coins, fill_value=0.0), book.price.reindex(p.coins)
+    units, before, rows = units.to_numpy(copy=True), before.to_numpy(copy=True), []
     for t in range(first, last):
         now = np.where(np.isfinite(close[t]), close[t], before)
         held = np.where(units == 0, 0.0, units * now)
@@ -184,11 +201,15 @@ def backtest(forecast: np.ndarray, p: Panel, bars: Bars, start, stop,
         size = np.where(priced, units * np.nan_to_num(price[t]), 0.0)
         moved = price[t + 1] - price[t]
         ended = (units != 0) & ~np.isfinite(moved)
+        extra = 0.0 if impact is None else paid**1.5 @ impact[t]
         rows.append((np.where(units == 0, 0.0, units * np.nan_to_num(moved)).sum(),
                      -(size * funding[t]).sum(),
-                     paid @ cost[t] + pf.DELISTED * np.abs(size[ended]).sum(), paid.sum(),
+                     paid @ cost[t] + extra + pf.DELISTED * np.abs(size[ended]).sum(), paid.sum(),
                      np.abs(size).sum(), size.sum(), int((np.abs(size) > 1e-4).sum())))  # fmt: skip
         before = price[t]
+    held = units != 0
+    book.units = pd.Series(units[held], p.coins[held], dtype=float)
+    book.price = pd.Series(before[held], p.coins[held], dtype=float)
     names = ["price", "funding", "cost", "traded", "gross", "net_exposure", "coins"]
     out = pd.DataFrame(rows, p.times[first:last], names)
     return out.assign(net=out.price + out.funding - out.cost)

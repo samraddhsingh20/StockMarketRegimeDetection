@@ -1,0 +1,8 @@
+{
+ "sharpe_low": 1.4814170657228785,
+ "sharpe_high": 3.7863467874057912,
+ "worst_daily_gap_to_python": 0.0002535272642331397,
+ "coins": 669,
+ "hours": 26160,
+ "replay_seconds": 49.9
+}

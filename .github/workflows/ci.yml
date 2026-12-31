@@ -34,9 +34,15 @@ jobs:
           cmake -S cpp -B sanitized -DSANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
           cmake --build sanitized -j 4
           ctest --test-dir sanitized --output-on-failure
-      - name: Test and time the release build
+      - name: Test the release build, which runs on any machine
         run: |
           cmake -S cpp -B release
           cmake --build release -j 4
           ctest --test-dir release --output-on-failure
-          release/engine_bench models
+      - name: The same with every instruction of this machine
+        run: |
+          grep -m1 "model name" /proc/cpuinfo
+          cmake -S cpp -B native -DNATIVE=ON
+          cmake --build native -j 4
+          ctest --test-dir native --output-on-failure
+          native/engine_bench models

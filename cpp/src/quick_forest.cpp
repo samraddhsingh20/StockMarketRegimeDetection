@@ -2,8 +2,10 @@
 
 #if defined(__AVX512F__) && defined(__AVX512BW__) && defined(__AVX512VL__) && \
     defined(__AVX512VBMI__) && defined(__GFNI__)
-#include <immintrin.h>
 #define CRYPTO_AVX512 1
+#endif
+#ifdef __AVX2__
+#include <immintrin.h>
 #endif
 
 #include <algorithm>
@@ -29,6 +31,45 @@ float edge(const Forest::Node& node) {
 Mask choose(const Mask& b, const Mask& no, const Mask& yes) {
   return {{(b.word[0] & yes.word[0]) | (~b.word[0] & no.word[0]),
            (b.word[1] & yes.word[1]) | (~b.word[1] & no.word[1])}};
+}
+
+// Adds each of 64 coins' leaf, whose number has its bits in four masks. Leaves are split into low
+// and high bytes.
+void add_leaves(const std::array<std::uint64_t, 4>& number, const std::uint8_t* low,
+                const std::uint8_t* high, std::uint16_t* total) {
+#ifdef __AVX2__
+  const auto table = [](const std::uint8_t* from) {
+    return _mm256_broadcastsi128_si256(_mm_loadu_si128(reinterpret_cast<const __m128i*>(from)));
+  };
+  // Byte i of the result looks at bit i of the mask.
+  const __m256i spread = _mm256_setr_epi8(0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1,  //
+                                          2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3);
+  const __m256i bit = _mm256_set1_epi64x(static_cast<long long>(0x8040201008040201ULL));
+  for (std::size_t half = 0; half < 2; ++half) {
+    __m256i leaf = _mm256_setzero_si256();
+    for (std::size_t i = 0; i < 4; ++i) {
+      const auto bits = static_cast<int>(static_cast<std::uint32_t>(number[i] >> (32 * half)));
+      const __m256i bytes = _mm256_shuffle_epi8(_mm256_set1_epi32(bits), spread);
+      const __m256i on = _mm256_cmpeq_epi8(_mm256_and_si256(bytes, bit), bit);
+      leaf = _mm256_or_si256(leaf, _mm256_and_si256(on, _mm256_set1_epi8(static_cast<char>(1 << i))));
+    }
+    const __m256i l = _mm256_shuffle_epi8(table(low), leaf);
+    const __m256i h = _mm256_shuffle_epi8(table(high), leaf);
+    const __m256i a = _mm256_unpacklo_epi8(l, h), b = _mm256_unpackhi_epi8(l, h);
+    const auto add = [&](std::size_t at, __m256i x) {
+      auto* to = reinterpret_cast<__m256i*>(total + 32 * half + at);
+      _mm256_storeu_si256(to, _mm256_add_epi16(_mm256_loadu_si256(to), x));
+    };
+    add(0, _mm256_permute2x128_si256(a, b, 0x20));
+    add(16, _mm256_permute2x128_si256(a, b, 0x31));
+  }
+#else
+  for (std::size_t s = 0; s < 64; ++s) {
+    std::size_t leaf = 0;
+    for (std::size_t i = 0; i < 4; ++i) leaf |= ((number[i] >> s) & 1U) << i;
+    total[s] = static_cast<std::uint16_t>(total[s] + low[leaf] + (high[leaf] << 8));
+  }
+#endif
 }
 
 }  // namespace
@@ -147,27 +188,37 @@ QuickForest::QuickForest(const std::vector<std::string>& files, const std::vecto
 }
 
 void QuickForest::predict_plainly(const float* inputs, float* out) {
-  for (std::size_t input = 0; input < edges_.size() / kEdges; ++input)
+  for (std::size_t input = 0; input < edges_.size() / kEdges; ++input) {
+    const float *edges = edges_.data() + input * kEdges, *x = inputs + input * kSlots;
+    std::int32_t below[kSlots] = {};  // thresholds below each value. None is below a missing one
+    for (std::size_t k = 0; k < kEdges && edges[k] < kInf; ++k)
+      for (std::size_t s = 0; s < kSlots; ++s) below[s] += edges[k] < x[s];
+    std::uint8_t* to = bins_.data() + 2 * input * kSlots;
     for (std::size_t s = 0; s < kSlots; ++s) {
-      const float *edges = edges_.data() + input * kEdges, x = inputs[input * kSlots + s];
-      std::uint8_t bin = 0;
-      for (std::size_t k = 0; k < kEdges; ++k) bin = static_cast<std::uint8_t>(bin + (edges[k] < x));
-      std::uint8_t* to = bins_.data() + 2 * input * kSlots + s;
-      to[0] = x == x ? bin : std::uint8_t{0xff};
-      to[kSlots] = bin;  // no threshold is below a missing value
+      to[s] = static_cast<std::uint8_t>(x[s] == x[s] ? below[s] : 0xff);
+      to[kSlots + s] = static_cast<std::uint8_t>(below[s]);
     }
+  }
   for (std::size_t q = 0; q < questions_.size(); ++q) {
-    const Question ask = questions_[q];
-    const std::uint8_t* bin = bins_.data() + ask.row * kSlots;
-    Mask m{{0, 0}};
-    for (std::size_t s = 0; s < kSlots; ++s)
-      m.word[s / 64] |= static_cast<std::uint64_t>(bin[s] <= ask.bin) << (s % 64);
-    answers_[q] = m;
+    const std::uint8_t *bin = bins_.data() + questions_[q].row * kSlots, t = questions_[q].bin;
+    std::uint8_t yes[kSlots];
+    for (std::size_t s = 0; s < kSlots; ++s) yes[s] = bin[s] <= t;
+    // Eight answers at a time: a multiplication gathers eight bytes of 0 or 1 into eight bits.
+    for (std::size_t w = 0; w < 2; ++w) {
+      std::uint64_t word = 0;
+      for (std::size_t g = 0; g < 8; ++g) {
+        std::uint64_t eight = 0;
+        for (std::size_t i = 0; i < 8; ++i)
+          eight |= static_cast<std::uint64_t>(yes[64 * w + 8 * g + i]) << (8 * i);
+        word |= (eight * 0x0102040810204080ULL >> 56) << (8 * g);
+      }
+      answers_[q].word[w] = word;
+    }
   }
   std::fill(out, out + kSlots, base_);
   const std::size_t trees = nodes_.size() / kNodes;
   for (std::size_t first = 0; first < trees; first += kBlock) {
-    std::int32_t total[kSlots] = {};
+    std::uint16_t total[kSlots] = {};  // wraps around, and ends within its range
     for (std::size_t t = first; t < std::min(first + kBlock, trees); ++t) {
       const auto a = [&](std::size_t i) { return answers_[nodes_[t * kNodes + i]]; };
       const Mask b0 = a(0), b1 = choose(b0, a(1), a(2));
@@ -176,14 +227,11 @@ void QuickForest::predict_plainly(const float* inputs, float* out) {
           choose(b2, choose(b1, choose(b0, a(7), a(8)), choose(b0, a(9), a(10))),
                  choose(b1, choose(b0, a(11), a(12)), choose(b0, a(13), a(14))));
       const std::uint8_t *low = leaves_.data() + 2 * t * kLeaves, *high = low + kLeaves;
-      for (std::size_t s = 0; s < kSlots; ++s) {
-        const auto bit = [&](const Mask& m) { return (m.word[s / 64] >> (s % 64)) & 1U; };
-        const std::size_t leaf = bit(b0) + 2 * bit(b1) + 4 * bit(b2) + 8 * bit(b3);
-        total[s] += static_cast<std::int16_t>(low[leaf] | (high[leaf] << 8));
-      }
+      for (std::size_t w = 0; w < 2; ++w)
+        add_leaves({b0.word[w], b1.word[w], b2.word[w], b3.word[w]}, low, high, total + 64 * w);
     }
     for (std::size_t s = 0; s < kSlots; ++s)
-      out[s] += static_cast<float>(total[s]) * scale_[first / kBlock];
+      out[s] += static_cast<float>(static_cast<std::int16_t>(total[s])) * scale_[first / kBlock];
   }
 }
 
