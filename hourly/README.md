@@ -4,9 +4,9 @@ Live Hyperliquid prices, simulated money, the costs of the backtest.
 
 | | |
 |---|---|
-| Hours | 7, from 2026-12-31 12:00:00 to 2026-12-31 18:00:00 UTC |
-| Profit after costs | +0.042% of capital |
-| Of that price moves, funding, costs | +0.055%, +0.000%, -0.013% |
-| Longs plus shorts now | 11% in 15 coins |
+| Hours | 15, from 2026-12-31 12:00:00 to 2027-01-01 02:00:00 UTC |
+| Profit after costs | -0.063% of capital |
+| Of that price moves, funding, costs | -0.046%, +0.000%, -0.017% |
+| Longs plus shorts now | 15% in 23 coins |
 | Coins that can be traded | 100 |
 | Sharpe | too early to say |
