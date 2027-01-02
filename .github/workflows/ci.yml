@@ -20,3 +20,36 @@ jobs:
       - run: pytest -q
       - run: python scripts/verify_claims.py
       - run: git diff --exit-code MEASUREMENTS.md
+  engine:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        compiler: [g++, clang++]
+    env:
+      CXX: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test with the address and undefined-behaviour sanitizers
+        run: |
+          cmake -S cpp -B sanitized -DSANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --build sanitized -j 4
+          ctest --test-dir sanitized --output-on-failure
+      - name: Test the release build, which runs on any machine
+        run: |
+          cmake -S cpp -B release
+          cmake --build release -j 4
+          ctest --test-dir release --output-on-failure
+      - name: The same with every instruction of this machine
+        run: |
+          grep -m1 "model name" /proc/cpuinfo
+          cmake -S cpp -B native -DNATIVE=ON
+          cmake --build native -j 4
+          ctest --test-dir native --output-on-failure
+          native/engine_bench models
+      - name: The trading desk, with the same sanitizers and against a stand-in exchange
+        run: |
+          cmake -S desk -B desk/build -DSANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --build desk/build -j 4
+          ctest --test-dir desk/build --output-on-failure
+          pip install "pytest>=8" "websockets>=13"
+          DESK_BUILD=desk/build python -m pytest -q desk/tests

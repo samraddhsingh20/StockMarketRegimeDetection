@@ -1,0 +1,53 @@
+# Simulated trading of the machine learning strategy on live public prices, every four hours.
+# It holds no keys and cannot place a real order. The record is on the branch `ml-paper-record`.
+name: Machine learning paper trading
+on:
+  schedule: # GitHub runs schedules only once this file is on the default branch
+    - cron: "7 */4 * * *"
+    - cron: "47 */4 * * *" # second chance. A slot that is already recorded is skipped
+  workflow_dispatch:
+  push:
+    branches: [claude/crypto-ml]
+    paths: [src/crypto_ml/**, scripts/ml_live.py, models/**, .github/workflows/ml-paper.yml]
+permissions:
+  contents: write
+concurrency:
+  group: ml-paper
+jobs:
+  trade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/crypto-ml # the code stays on its own branch for now
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - uses: actions/cache@v4 # price bars already seen, so each run asks only for new ones
+        with:
+          path: bars
+          key: bars-${{ github.run_id }}
+          restore-keys: bars-
+      - name: Get the record so far
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          url="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads origin ml-paper-record; then
+            git clone --quiet --depth 1 --branch ml-paper-record "$url" ../record
+          else
+            git init --quiet --initial-branch ml-paper-record ../record
+            git -C ../record remote add origin "$url"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: python scripts/ml_live.py ../record bars
+      - name: Save the record
+        run: |
+          cd ../record
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit --quiet -m "Paper trading, $(date -u +'%F %H:%M')"
+          git push --quiet origin ml-paper-record

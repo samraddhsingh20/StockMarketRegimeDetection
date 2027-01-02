@@ -186,9 +186,35 @@ states something else. CI runs it on every push.
 | Funding gaps, HMM and average | 1.40 | 0.56 | 1.2% | `gaps_test.py`, Binance against Hyperliquid, January 2024 to July 2026, run once |
 | Funding gaps, Average, no HMM | 2.16 | 0.85 | 1.9% | `gaps_test.py`, Binance against Hyperliquid, January 2024 to July 2026, run once |
 | Funding, Sharpe from 28-day profits | the 2.45 is 0.74 | `funding_test_daily.csv`, 28-day blocks counted back from the last day |
-| Funding, days with a position | 12% of days | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
-| Funding, 95% interval | -0.76 to 4.83 | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
-| Funding, lead over the rule without the HMM | +1.86, interval -0.45 to +3.15 | `funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once |
+| Machine learning, third version | **2.62** | 2.27 | 42.5% | 17% | | `ml_hourly.py`, January 2024 to December 2026, a third look |
+| Machine learning, third version, cheaper | 3.29 | 2.74 | 57.0% | 17% | | `ml_hourly.py`, January 2024 to December 2026, a third look |
+| Machine learning, third version, double cost | 1.98 | 1.70 | 26.5% | 15% | | `ml_hourly.py`, January 2024 to December 2026, a third look |
+| Machine learning, second version | 1.79 | 1.65 | 24.1% | 15% | | `ml_engine.py`, a second look |
+| Machine learning, linear model | -0.05 | -0.07 | -0.2% | 6% | | `ml_second.py`, a second look |
+| Machine learning, first version | 0.39 | 0.37 | 5.3% | 24% | | `ml_test.py`, the one clean test |
+| Machine learning, each year | 2.60, 3.40 and 2.10 | `ml_hourly.py`, January 2024 to December 2026, a third look |
+| Machine learning, interval | 95% interval is 1.48 to 3.79 | `ml_hourly.py`, January 2024 to December 2026, a third look |
+| Machine learning, months with a profit | 83% of months | `ml_hourly.py`, January 2024 to December 2026, a third look |
+| Machine learning, what it pays | Funding costs 13.5% of capital a year, trading 16.6% | `ml_hourly.py`, January 2024 to December 2026, a third look |
+| Machine learning, late | one hour late gives 1.98, four hours late 1.09 | `ml_hourly.py`, January 2024 to December 2026, a third look |
+| Two sets of accounts | differ by at most 0.03% of capital | `ml_hourly.py`, January 2024 to December 2026, a third look |
+| Machine learning, development | from 4.28 to 5.12 | `ml_hourly.py`, 2021 to 2023 |
+| Filled evenly over the hour | the Sharpe is 2.45 | `ml_hourly_stress.py` |
+| Filled in other parts of the hour | first 15 minutes 2.70, in the last 45 minutes of the hour 2.35, in the last 15 minutes 2.23 | `ml_hourly_stress.py` |
+| Known factors | explain 18% of its daily swings. What is left earns 36.3% a year after costs (t = 4.2) | `ml_hourly_stress.py` |
+| Luck | 1.01 expected. The chance that the true Sharpe is higher than that is 99.7% | `ml_hourly_stress.py` |
+| Luck, best of every version | luck alone would give 1.96 | `ml_hourly_stress.py` |
+| Forecast skill | 0.042 over 8 hours and 0.043 over 24 | `ml_hourly_stress.py` |
+| Capacity | 1.99 at $1 million, 1.52 at $3 million, 0.61 at $10 million | `ml_hourly_stress.py` |
+| Hyperliquid, capital inf | 1.66 | 16.5% | 6% | 2.03, 2.53, 0.16 | | `ml_small_account.py` |
+| Hyperliquid, capital 1000 | 1.48 | 15.4% | 6% | 1.83, 2.04, 0.34 | | `ml_small_account.py` |
+| Hyperliquid, its 100 busiest, capital inf | 1.27 | 15.5% | 10% | 2.29, 1.75, -0.16 | | `ml_small_account.py` |
+| Hyperliquid, its 100 busiest, capital 1000 | 0.98 | 12.9% | 13% | 1.69, 1.54, -0.24 | | `ml_small_account.py` |
+| Placebo | after costs is -5.61 and -3.95. Before costs it is -0.98 and 0.02 | `ml_hourly_stress.py` |
+| C++ engine, inputs that differ | 6,540 decisions from January 2024 to December 2026, 2 of 69 | `ml_engine.py` |
+| Funding, days with a position | 12% of days | `ml_hourly_stress.py` |
+| Funding, 95% interval | -0.76 to 4.83 | `ml_hourly_stress.py` |
+| Funding, lead over the rule without the HMM | +1.86, interval -0.45 to +3.15 | `ml_hourly_stress.py` |
 | Funding, without its best 60 days | made nothing | `funding_checks.py` |
 | Crypto, Regime-weighted | | 0.64 | 8.9% | 20% | | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |
 | Crypto, Fixed weights, no HMM at all | | **1.50** | **25.6%** | **19%** | | `crypto_test.py`, 30 crypto futures, January 2024 to 26 December 2026, run once |

@@ -1,0 +1,19 @@
+{
+ "trials_all_versions": 1570,
+ "luck_sharpe_all_versions": 1.957,
+ "chance_real_all_versions": 0.4728,
+ "trials_same_years": 13,
+ "luck_sharpe_same_years": 0.986,
+ "chance_real_same_years": 0.9417,
+ "factor_sharpes": {
+  "market": -0.51,
+  "momentum": 1.52,
+  "reversal": 0.23,
+  "funding": -0.46,
+  "volatility": -0.7,
+  "size": 0.05
+ },
+ "rank_correlation": 0.0495,
+ "rank_correlation_t": 10.1,
+ "rank_correlation_days_pct": 64.3
+}

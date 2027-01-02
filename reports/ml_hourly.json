@@ -1,0 +1,29 @@
+{
+ "sharpe_low": 1.4814170657228785,
+ "sharpe_high": 3.7863467874057912,
+ "worst_daily_gap_to_python": 0.0002535272642331397,
+ "coins": 669,
+ "hours": 26160,
+ "replay_seconds": 49.9,
+ "trials_all_versions": 1630,
+ "luck_sharpe_all_versions": 1.963,
+ "chance_real_all_versions": 0.8681,
+ "trials_same_years": 14,
+ "luck_sharpe_same_years": 1.006,
+ "chance_real_same_years": 0.9968,
+ "alpha_pct": 36.3,
+ "alpha_t": 4.24,
+ "r2": 0.18,
+ "factor_t": {
+  "market": 2.5,
+  "momentum": 3.0,
+  "reversal": -1.5,
+  "funding": 3.1,
+  "volatility": -8.3,
+  "size": 3.9
+ },
+ "rank_correlation_8h": 0.042,
+ "rank_correlation_8h_t": 13.4,
+ "rank_correlation_24h": 0.0431,
+ "rank_correlation_24h_t": 9.8
+}

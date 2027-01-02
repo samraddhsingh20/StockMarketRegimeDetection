@@ -5,6 +5,7 @@ Reads the files in reports/. Exits with an error if any stated number differs fr
 
 from __future__ import annotations
 
+import json
 import sys
 
 import numpy as np
@@ -421,6 +422,96 @@ def main() -> int:
           f"the 2.45 is {blocks.mean() / blocks.std() * (365 / 28) ** 0.5:.2f}",
           "`funding_test_daily.csv`, 28-day blocks counted back from the last day")
     how = "`funding_test.py`, crypto perpetuals, January 2024 to September 2026, run once"
+    hourly = pd.read_csv(R / "ml_hourly.csv").set_index("case")
+    look = pd.read_csv(R / "ml_second_look.csv").set_index(["rule", "case"])
+    test = pd.read_csv(R / "ml_test.csv").set_index(["rule", "case"])
+    runs = pd.read_csv(R / "ml_engine.csv").set_index("run")
+    facts = json.loads((R / "ml_hourly.json").read_text())
+    how_ml = "`ml_hourly.py`, January 2024 to December 2026, a third look"
+    for name, row, said, source in (
+        ("third version", hourly.loc["headline: C++ engine"],
+         "**2.62** | 2.27 | 42.5% | 17% |", how_ml),
+        ("third version, cheaper", hourly.loc["costs of 6, 8 and 10"],
+         "3.29 | 2.74 | 57.0% | 17% |", how_ml),
+        ("third version, double cost", hourly.loc["double cost"],
+         "1.98 | 1.70 | 26.5% | 15% |", how_ml),
+        ("second version", runs.loc["C++ engine, sized at the decision"],
+         "1.79 | 1.65 | 24.1% | 15% |", "`ml_engine.py`, a second look"),
+        ("linear model", look.loc[("Linear model", "headline")],
+         "-0.05 | -0.07 | -0.2% | 6% |", "`ml_second.py`, a second look"),
+        ("first version", test.loc[("Boosted trees", "headline")],
+         "0.39 | 0.37 | 5.3% | 24% |", "`ml_test.py`, the one clean test"),
+    ):  # fmt: skip
+        head = f"{row['sharpe']:.2f}"
+        head = f"**{head}**" if said.startswith("**") else head
+        got = f"{head} | {row['sharpe_28_day']:.2f} | {row['return_pct']:.1f}% | "
+        claim(f"Machine learning, {name}", said, got + f"{-row['worst_fall_pct']:.0f}% |", source)
+    years = [f"{hourly.loc[y, 'sharpe']:.2f}" for y in ("2024", "2025", "2026")]
+    claim("Machine learning, each year", "2.60, 3.40 and 2.10",
+          f"{years[0]}, {years[1]} and {years[2]}", how_ml)
+    claim("Machine learning, interval", "95% interval is 1.48 to 3.79",
+          f"95% interval is {facts['sharpe_low']:.2f} to {facts['sharpe_high']:.2f}", how_ml)
+    row = hourly.loc["headline: C++ engine"]
+    claim("Machine learning, months with a profit", "83% of months",
+          f"{row['positive_months_pct']:.0f}% of months", how_ml)
+    claim("Machine learning, what it pays", "Funding costs 13.5% of capital a year, trading 16.6%",
+          f"Funding costs {-row['funding_pct']:.1f}% of capital a year, "
+          f"trading {row['cost_pct']:.1f}%", how_ml)
+    late = hourly.loc[["one hour later", "four hours later"], "sharpe"].to_numpy()
+    claim("Machine learning, late", "one hour late gives 1.98, four hours late 1.09",
+          f"one hour late gives {late[0]:.2f}, four hours late {late[1]:.2f}", how_ml)
+    claim("Two sets of accounts", "differ by at most 0.03% of capital",
+          f"differ by at most {facts['worst_daily_gap_to_python'] * 100:.2f}% of capital", how_ml)
+    dev = pd.read_csv(R / "ml_hourly_development.csv").set_index("case")["sharpe"]
+    claim("Machine learning, development", "from 4.28 to 5.12",
+          f"from 4.28 to {dev['headline: C++ engine']:.2f}", "`ml_hourly.py`, 2021 to 2023")
+    how = "`ml_hourly_stress.py`"
+    fill = pd.read_csv(R / "ml_hourly_fills.csv").set_index("filled in")["sharpe"]
+    claim("Filled evenly over the hour", "the Sharpe is 2.45",
+          f"the Sharpe is {fill['four quarters of the hour']:.2f}", how)
+    claim("Filled in other parts of the hour", "first 15 minutes 2.70, in the last 45 minutes of "
+          "the hour 2.35, in the last 15 minutes 2.23",
+          f"first 15 minutes {fill['first 15 minutes']:.2f}, in the last 45 minutes of the hour "
+          f"{fill['last 45 minutes']:.2f}, in the last 15 minutes {fill['last 15 minutes']:.2f}",
+          how)
+    claim("Known factors", "explain 18% of its daily swings. What is left earns 36.3% a "
+          "year after costs (t = 4.2)",
+          f"explain {facts['r2'] * 100:.0f}% of its daily swings. What is left earns "
+          f"{facts['alpha_pct']:.1f}% a year after costs (t = {facts['alpha_t']:.1f})", how)
+    claim("Luck", "1.01 expected. The chance that the true Sharpe is higher than that is 99.7%",
+          f"{facts['luck_sharpe_same_years']:.2f} expected. The chance that the true Sharpe is "
+          f"higher than that is {facts['chance_real_same_years'] * 100:.1f}%", how)
+    claim("Luck, best of every version", "luck alone would give 1.96",
+          f"luck alone would give {facts['luck_sharpe_all_versions']:.2f}", how)
+    claim("Forecast skill", "0.042 over 8 hours and 0.043 over 24",
+          f"{facts['rank_correlation_8h']:.3f} over 8 hours and "
+          f"{facts['rank_correlation_24h']:.3f} over 24", how)
+    size = pd.read_csv(R / "ml_hourly_capacity.csv").set_index("capital")["sharpe"]
+    claim("Capacity", "1.99 at $1 million, 1.52 at $3 million, 0.61 at $10 million",
+          f"{size[1e6]:.2f} at $1 million, {size[3e6]:.2f} at $3 million, "
+          f"{size[1e7]:.2f} at $10 million", how)
+    small = pd.read_csv(R / "ml_small_account.csv").set_index(["coins from", "capital"])
+    for where, capital, said in (
+        ("Hyperliquid", np.inf, "1.66 | 16.5% | 6% | 2.03, 2.53, 0.16 |"),
+        ("Hyperliquid", 1000, "1.48 | 15.4% | 6% | 1.83, 2.04, 0.34 |"),
+        ("Hyperliquid, its 100 busiest", np.inf, "1.27 | 15.5% | 10% | 2.29, 1.75, -0.16 |"),
+        ("Hyperliquid, its 100 busiest", 1000, "0.98 | 12.9% | 13% | 1.69, 1.54, -0.24 |"),
+    ):
+        row = small.loc[(where, capital)]
+        years = ", ".join(f"{row[y]:.2f}" for y in ("2024", "2025", "2026"))
+        claim(f"{where}, capital {capital}", said,
+              f"{row['sharpe']:.2f} | {row['return_pct']:.1f}% | {-row['worst_fall_pct']:.0f}% | "
+              f"{years} |", "`ml_small_account.py`")  # fmt: skip
+    fake = pd.read_csv(R / "ml_hourly_placebo.csv")
+    claim("Placebo", "after costs is -5.61 and -3.95. Before costs it is -0.98 and 0.02",
+          f"after costs is {fake['sharpe'].min():.2f} and {fake['sharpe'].max():.2f}. Before "
+          f"costs it is {fake['sharpe_before_costs'].min():.2f} and "
+          f"{fake['sharpe_before_costs'].max():.2f}", how)
+    engine = json.loads((R / "ml_engine.json").read_text())
+    claim("C++ engine, inputs that differ",
+          "6,540 decisions from January 2024 to December 2026, 2 of 69",
+          f"{engine['decisions']:,} decisions from January 2024 to December 2026, "
+          f"{engine['inputs_off']} of {engine['inputs'] / 1e6:.0f}", "`ml_engine.py`")
     invested = fund.loc[("Regimes + coin funding", "headline"), "days_invested_pct"]
     claim("Funding, days with a position", "12% of days", f"{invested:.0f}% of days", how)
     gap = pd.read_csv(R / "funding_test_gaps.csv").set_index("against")
@@ -485,6 +576,7 @@ def main() -> int:
           "Rows of the version tables")
 
     readme = (ROOT / "README.md").read_text() + (ROOT / "CRYPTO.md").read_text()
+    readme += (ROOT / "CRYPTO_ML.md").read_text()
     bad = [
         f"{name}: stated {said}, measured {got}"
         for name, said, got, _ in rows

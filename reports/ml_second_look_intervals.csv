@@ -1,0 +1,3 @@
+rule,against,strategy_low,strategy_high,gap_low,gap_high
+Boosted trees,Linear model,0.751,3.182,0.719,3.137
+Boosted trees,"Boosted trees, no optimiser",0.751,3.182,0.351,2.041

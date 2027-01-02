@@ -1,0 +1,13 @@
+{
+ "decisions": 6540,
+ "rows": 638995,
+ "inputs": 69011460,
+ "inputs_off": 2,
+ "worst_input": 0.010526299476623535,
+ "worst_forecast": 6.908375629888219e-08,
+ "worst_position": 9.131655492877755e-08,
+ "replay_seconds": 26.6,
+ "worst_profit_gap": 0.00026217143611613133,
+ "replay_hours": 61248,
+ "replay_coins": 666
+}
