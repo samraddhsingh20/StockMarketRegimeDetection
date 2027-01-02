@@ -79,6 +79,20 @@ Replaying seven years of hourly bars for 669 coins, with 26,160 decisions, takes
 | Could it be luck? | Best of 14 worthless strategies on these years: 1.01 expected. The chance that the true Sharpe is higher than that is 99.7%. If all 1,630 versions had been picked on these years, luck alone would give 1.96, and the chance falls to 87%. |
 | How much money can it run? | A few million dollars. With a square-root law of market impact on top of the strict costs, the Sharpe is 1.99 at $1 million, 1.52 at $3 million, 0.61 at $10 million and below zero at $30 million. The optimiser is not told about impact. The second version trades a third as much and carries more: 0.83 at $10 million. |
 
+## On an exchange with fewer coins, and on a small account
+
+The result above trades every coin on Binance. The live tests run on Hyperliquid, which lists fewer. `ml_small_account.py` repeats the same years with the coins that were listed there at each hour, whole lots, and no order under $10. Prices and funding are still Binance's. It was run after the result was known and nothing was chosen from it.
+
+| January 2024 to December 2026, after costs | Sharpe | A year | Worst fall | 2024, 2025, 2026 |
+|---|---|---|---|---|
+| All of Binance's coins, as above | 2.62 | 42.5% | 17% | 2.61, 3.40, 2.10 |
+| Those of them that Hyperliquid lists, 75 on average | 1.66 | 16.5% | 6% | 2.03, 2.53, 0.16 |
+| The same with $1,000 | 1.48 | 15.4% | 6% | 1.83, 2.04, 0.34 |
+| Hyperliquid's own 100 busiest, as the live program picks them | 1.27 | 15.5% | 10% | 2.29, 1.75, -0.16 |
+| The same with $1,000 | 0.98 | 12.9% | 13% | 1.69, 1.54, -0.24 |
+
+**A large part of the profit comes from coins that only Binance lists, and on Hyperliquid's coins 2026 made almost nothing.** An account of $100 cannot trade at all: the largest position is 5%, which is $5, and the smallest order is $10. From about $2,000 the smallest order hardly matters.
+
 ## Why believe it, and why not
 
 - The 95% interval is 1.48 to 3.79.

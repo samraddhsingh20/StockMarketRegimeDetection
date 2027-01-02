@@ -490,6 +490,18 @@ def main() -> int:
     claim("Capacity", "1.99 at $1 million, 1.52 at $3 million, 0.61 at $10 million",
           f"{size[1e6]:.2f} at $1 million, {size[3e6]:.2f} at $3 million, "
           f"{size[1e7]:.2f} at $10 million", how)
+    small = pd.read_csv(R / "ml_small_account.csv").set_index(["coins from", "capital"])
+    for where, capital, said in (
+        ("Hyperliquid", np.inf, "1.66 | 16.5% | 6% | 2.03, 2.53, 0.16 |"),
+        ("Hyperliquid", 1000, "1.48 | 15.4% | 6% | 1.83, 2.04, 0.34 |"),
+        ("Hyperliquid, its 100 busiest", np.inf, "1.27 | 15.5% | 10% | 2.29, 1.75, -0.16 |"),
+        ("Hyperliquid, its 100 busiest", 1000, "0.98 | 12.9% | 13% | 1.69, 1.54, -0.24 |"),
+    ):
+        row = small.loc[(where, capital)]
+        years = ", ".join(f"{row[y]:.2f}" for y in ("2024", "2025", "2026"))
+        claim(f"{where}, capital {capital}", said,
+              f"{row['sharpe']:.2f} | {row['return_pct']:.1f}% | {-row['worst_fall_pct']:.0f}% | "
+              f"{years} |", "`ml_small_account.py`")  # fmt: skip
     fake = pd.read_csv(R / "ml_hourly_placebo.csv")
     claim("Placebo", "after costs is -5.61 and -3.95. Before costs it is -0.98 and 0.02",
           f"after costs is {fake['sharpe'].min():.2f} and {fake['sharpe'].max():.2f}. Before "

@@ -130,3 +130,7 @@ January 2024 to 25 December 2026, orders sized at the decision, strict costs: Sh
 By year 2.60, 3.40 and 2.10. At costs of 6, 8 and 10 basis points 3.29, at double cost 1.98, one hour later 1.98, four hours later 1.09. The C++ engine and the Python accounts agree on every day to within 0.03% of capital.
 
 No setting was changed after this run. The model for live prices was then fitted on all data to 27 December 2026, and its forward test starts after that.
+
+## Another look: Hyperliquid's coins and small accounts (2 January 2027)
+
+A question about real use, not a new version. The third version's forecasts and rules were run on 2024 to 2026 with only the coins Hyperliquid listed, and with its smallest order. This is a further look at those years, with 13 and 3 account sizes, and nothing was chosen from it. The Sharpe falls from 2.62 to 1.66, or to 1.27 when the 100 busiest coins are picked among those listed, and 2026 is close to zero in both. Results: `reports/ml_small_account.csv`. The listing dates and lots in `reports/hyperliquid_coins.csv` come from public funding and candle files that end in July 2026. Of the coins listed later, only those seen in the live test are included, from August 2026.

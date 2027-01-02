@@ -206,6 +206,10 @@ states something else. CI runs it on every push.
 | Luck, best of every version | luck alone would give 1.96 | `ml_hourly_stress.py` |
 | Forecast skill | 0.042 over 8 hours and 0.043 over 24 | `ml_hourly_stress.py` |
 | Capacity | 1.99 at $1 million, 1.52 at $3 million, 0.61 at $10 million | `ml_hourly_stress.py` |
+| Hyperliquid, capital inf | 1.66 | 16.5% | 6% | 2.03, 2.53, 0.16 | | `ml_small_account.py` |
+| Hyperliquid, capital 1000 | 1.48 | 15.4% | 6% | 1.83, 2.04, 0.34 | | `ml_small_account.py` |
+| Hyperliquid, its 100 busiest, capital inf | 1.27 | 15.5% | 10% | 2.29, 1.75, -0.16 | | `ml_small_account.py` |
+| Hyperliquid, its 100 busiest, capital 1000 | 0.98 | 12.9% | 13% | 1.69, 1.54, -0.24 | | `ml_small_account.py` |
 | Placebo | after costs is -5.61 and -3.95. Before costs it is -0.98 and 0.02 | `ml_hourly_stress.py` |
 | C++ engine, inputs that differ | 6,540 decisions from January 2024 to December 2026, 2 of 69 | `ml_engine.py` |
 | Funding, days with a position | 12% of days | `ml_hourly_stress.py` |
