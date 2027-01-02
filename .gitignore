@@ -8,3 +8,5 @@ __pycache__/
 
 bars/
 cpp/build/
+desk/build/
+*.tape

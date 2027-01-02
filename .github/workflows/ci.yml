@@ -46,3 +46,10 @@ jobs:
           cmake --build native -j 4
           ctest --test-dir native --output-on-failure
           native/engine_bench models
+      - name: The trading desk, with the same sanitizers and against a stand-in exchange
+        run: |
+          cmake -S desk -B desk/build -DSANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --build desk/build -j 4
+          ctest --test-dir desk/build --output-on-failure
+          pip install "pytest>=8" "websockets>=13"
+          DESK_BUILD=desk/build python -m pytest -q desk/tests
